@@ -1,0 +1,67 @@
+{
+  "header": {
+    "logo": {
+      "slides": [
+        "Дома‑Цены<span class=\"tld\">.РФ</span>",
+        "Заказчики<span class=\"tld\">.РФ</span>",
+        "Покупатели<span class=\"tld\">.РФ</span>",
+        "Вакансии<span class=\"tld\">.РФ</span>",
+        "Объявления<span class=\"tld\">.РФ</span>",
+        "Онлайн‑Маркет<span class=\"tld\">.РФ</span>",
+        "Купить Дом<span class=\"tld\">.РФ</span>",
+        "Купить Землю<span class=\"tld\">.РФ</span>",
+        "Подрядчики<span class=\"tld\">.РФ</span>",
+        "Без Посредника<span class=\"tld\">.РФ</span>",
+        "Проекты<span class=\"tld\">.РФ</span>"
+      ],
+      "link": "/"
+    },
+    "actions": [
+      {
+        "id": "login",
+        "text": "Вход в систему",
+        "url": "https://офис-онлайн.рф/login?return=https://дома-цены.рф",
+        "class": "mc-button mc-button--gold",
+        "icon": "login"
+      },
+      {
+        "id": "catalog",
+        "text": "Каталог",
+        "url": "/catalog.html",
+        "class": "mc-button mc-button--fill",
+        "icon": "catalog"
+      },
+      {
+        "id": "presentation",
+        "text": "Презентация",
+        "url": "/presentation.html",
+        "class": "mc-button",
+        "icon": "presentation"
+      }
+    ],
+    "search": {
+      "placeholder": "Найти: дом, участок, подрядчика, проект...",
+      "voice_enabled": true
+    }
+  },
+  "mobile_menu": {
+    "actions": [
+      {
+        "text": "Вход в систему",
+        "url": "https://офис-онлайн.рф/login?return=https://дома-цены.рф",
+        "class": "mc-button mc-button--gold mobile-toggle"
+      },
+      {
+        "text": "Каталог",
+        "url": "/catalog.html",
+        "class": "mc-button mc-button--fill mobile-toggle"
+      },
+      {
+        "text": "Презентация",
+        "url": "/presentation.html",
+        "class": "mc-button mobile-toggle"
+      }
+    ],
+    "search_placeholder": "Найти: дом, участок, подрядчика..."
+  }
+}

@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<!-- haus-price/templates/components/header.html
+     Версия: 2.0 | Тема: Deep Sky (тёмная + неон + золото)
+     Кнопки: Вход в систему · Каталог · Презентация · Поиск
+     Карусель: 11 слайдов | Сервер: http://127.0.0.1:8001 -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дома-Цены.РФ — Шапка v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 1: CSS-ПЕРЕМЕННЫЕ — ТЕМА «DEEP SKY» (тёмная + неон + золото)
+   Данные: config/navigation.json → header (цвета здесь, тексты в HTML)
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --hdr-bg:        #080c14;
+    --hdr-bg2:       #0d1422;
+    --hdr-border:    rgba(0,180,255,0.22);
+    --neon:          #00b4ff;
+    --neon-glow:     rgba(0,180,255,0.35);
+    --neon-dim:      rgba(0,180,255,0.10);
+    --gold:          #f0c040;
+    --gold-dark:     #b88c10;
+    --gold-glow:     rgba(240,192,64,0.38);
+    --gold-dim:      rgba(240,192,64,0.12);
+    --txt-hi:        #e8f4ff;
+    --txt-mid:       #6a9cbe;
+    --sans:          'DM Sans', sans-serif;
+    --serif:         'Cormorant Garamond', serif;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 2: СБРОС + БАЗОВЫЕ СТИЛИ СТРАНИЦЫ
+   ═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:#080c14;color:var(--txt-hi);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 3: ШАПКА — mc-header
+   Структура: [glow-полоска] | [Логотип] | [Кнопки] | [Бургер]
+   Данные: config/navigation.json → header
+   ═══════════════════════════════════════════════════════════════ */
+.mc-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 68px;
+    background: linear-gradient(90deg, #080c14 0%, #0d1422 55%, #080f1e 100%);
+    border-bottom: 1px solid var(--hdr-border);
+    box-shadow: 0 8px 48px rgba(0,0,0,0.7), 0 1px 0 rgba(0,180,255,0.06);
+    gap: 20px;
+    isolation: isolate;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 4: СВЕТЯЩАЯСЯ ПОЛОСКА СВЕРХУ ШАПКИ
+   Декоративный градиент неон→золото→неон
+   ═══════════════════════════════════════════════════════════════ */
+.mc-header-glow {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        var(--neon) 20%,
+        #60d0ff 38%,
+        var(--gold) 55%,
+        #60d0ff 72%,
+        var(--neon) 85%,
+        transparent 100%);
+    opacity: 0.8;
+    pointer-events: none;
+    animation: glowPulse 4s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%,100% { opacity: 0.6; }
+    50%      { opacity: 1.0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 5: ЛОГОТИП-КАРУСЕЛЬ (11 слайдов, fade+slide-up, 3.5сек)
+   Данные: navigation.json → header.logo.slides
+   ═══════════════════════════════════════════════════════════════ */
+.mc-logo-carousel {
+    position: relative;
+    width: 268px;
+    height: 48px;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* иконка домика — фиксированная слева */
+.mc-logo-carousel::before {
+    content: '🏠';
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.45rem;
+    z-index: 2;
+    filter: drop-shadow(0 0 8px rgba(0,180,255,0.55));
+    pointer-events: none;
+}
+
+.logo-slide {
+    position: absolute;
+    left: 44px;
+    top: 0; right: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+}
+
+.logo-slide.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* .РФ — неоновый акцент */
+.logo-slide .tld {
+    color: var(--neon);
+    font-weight: 400;
+    font-size: 1rem;
+    text-shadow: 0 0 10px var(--neon-glow);
+    margin-left: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 6: КНОПКИ — ДЕСКТОП (mc-actions)
+   Данные: navigation.json → header.actions
+   4 кнопки: Вход в систему | Каталог | Презентация | Поиск
+   ═══════════════════════════════════════════════════════════════ */
+.mc-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+/* ── Базовая кнопка: ghost (контур, неон) ── */
+.mc-button {
+    position: relative;
+    background: transparent;
+    color: #a8d8f0;
+    border: 1.5px solid rgba(0,180,255,0.45);
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.18s, background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+/* shimmer sweep при hover */
+.mc-button::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 55%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,200,255,0.07), transparent);
+    transition: left 0.5s ease;
+    pointer-events: none;
+}
+.mc-button:hover::before { left: 160%; }
+
+.mc-button:hover {
+    color: #fff;
+    border-color: var(--neon);
+    background: rgba(0,180,255,0.07);
+    box-shadow: 0 0 16px var(--neon-glow), 0 0 4px var(--neon-glow);
+    transform: translateY(-1px);
+}
+
+/* ── Кнопка «Вход в систему» — ЗОЛОТАЯ (главный CTA) ── */
+.mc-button--gold {
+    background: linear-gradient(135deg, #f0c040 0%, #c88000 100%);
+    color: #1a0800;
+    border: 1.5px solid rgba(240,192,64,0.9);
+    font-weight: 700;
+    box-shadow: 0 3px 16px var(--gold-glow);
+}
+.mc-button--gold::before {
+    background: linear-gradient(90deg, transparent, rgba(255,255,220,0.15), transparent);
+}
+.mc-button--gold:hover {
+    background: linear-gradient(135deg, #ffe060 0%, #e09000 100%);
+    color: #000;
+    border-color: #ffe060;
+    box-shadow: 0 0 24px var(--gold-glow), 0 4px 20px rgba(200,140,0,0.5);
+    transform: translateY(-2px);
+}
+.mc-button--gold svg { opacity: 0.75; }
+
+/* ── Кнопка «Каталог» — ЗАПОЛНЕННАЯ СИНЯЯ ── */
+.mc-button--fill {
+    background: linear-gradient(135deg, #0090d4 0%, #004e96 100%);
+    color: #fff;
+    border: 1.5px solid rgba(0,180,255,0.75);
+    box-shadow: 0 3px 14px rgba(0,100,200,0.4);
+}
+.mc-button--fill:hover {
+    background: linear-gradient(135deg, #20b0f0 0%, #0068c0 100%);
+    box-shadow: 0 0 22px rgba(0,180,255,0.55), 0 4px 20px rgba(0,100,200,0.5);
+    transform: translateY(-2px);
+}
+
+/* ── Иконки внутри кнопок ── */
+.mc-button svg {
+    width: 15px; height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 7: ПОИСКОВАЯ ОВЕРЛЕЙ-ПАНЕЛЬ
+   Открывается кнопкой «Поиск» → плавно появляется под шапкой
+   Данные: navigation.json → header.search
+   ═══════════════════════════════════════════════════════════════ */
+.search-overlay {
+    position: fixed;
+    top: 68px; left: 0; right: 0;
+    background: rgba(6,9,18,0.97);
+    border-bottom: 1px solid var(--hdr-border);
+    padding: 22px 28px;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 999;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.75);
+}
+
+.search-overlay.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+
+.search-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-wrapper {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(0,180,255,0.35);
+    border-radius: 8px;
+    padding: 5px 8px 5px 18px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-wrapper:focus-within {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px var(--neon-dim), 0 0 24px var(--neon-glow);
+}
+
+.search-input {
+    flex: 1;
+    border: none; outline: none;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 1rem;
+    color: var(--txt-hi);
+    padding: 9px 0;
+}
+
+.search-input::placeholder { color: var(--txt-mid); }
+
+.search-voice {
+    background: none; border: none;
+    cursor: pointer; padding: 8px;
+    display: flex; align-items: center;
+    color: var(--txt-mid);
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+}
+.search-voice:hover { color: var(--neon); background: var(--neon-dim); }
+.search-voice svg { width: 20px; height: 20px; fill: currentColor; }
+
+.search-close {
+    background: transparent;
+    border: 1.5px solid rgba(100,160,200,0.25);
+    color: var(--txt-mid);
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: var(--sans);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s;
+}
+.search-close:hover { border-color: var(--neon); color: var(--neon); }
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 8: БУРГЕР-ИКОНКА (мобильные ≤ 1000px)
+   ═══════════════════════════════════════════════════════════════ */
+.burger-menu {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 28px; height: 19px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.burger-menu span {
+    display: block; height: 2.5px; width: 100%;
+    background: var(--neon);
+    border-radius: 2px;
+    transition: 0.28s;
+    box-shadow: 0 0 6px var(--neon-glow);
+}
+.burger-menu.is-open span:nth-child(1) { transform: translateY(8.25px) rotate(45deg); }
+.burger-menu.is-open span:nth-child(2) { opacity: 0; }
+.burger-menu.is-open span:nth-child(3) { transform: translateY(-8.25px) rotate(-45deg); }
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 9: МОБИЛЬНОЕ МЕНЮ
+   Данные: navigation.json → mobile_menu
+   ═══════════════════════════════════════════════════════════════ */
+.mobile-menu {
+    position: fixed;
+    top: 68px; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(160deg, #050810 0%, #0a1220 100%);
+    border-top: 1px solid var(--hdr-border);
+    padding: 28px 22px;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    overflow-y: auto;
+    z-index: 998;
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu .mc-button {
+    width: 100%; justify-content: center;
+    margin-bottom: 12px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    border-radius: 8px;
+}
+.mobile-search { margin-top: 24px; }
+.mobile-search .search-wrapper { width: 100%; border-radius: 8px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 10: АДАПТИВНОСТЬ
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 1000px) {
+    .mc-actions  { display: none; }
+    .burger-menu { display: flex; }
+}
+@media (max-width: 640px) {
+    .mc-header        { padding: 0 16px; }
+    .mc-logo-carousel { width: 210px; }
+    .logo-slide       { font-size: 1.05rem; }
+    .search-overlay   { padding: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   БЛОК 11: ДЕМО-СТРАНИЦА (удалить в реальном проекте)
+   ═══════════════════════════════════════════════════════════════ */
+.demo-hero {
+    min-height: calc(100vh - 68px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    background:
+        radial-gradient(ellipse 900px 500px at 50% -10%,
+            rgba(0,100,200,0.15) 0%, transparent 65%),
+        radial-gradient(ellipse 600px 300px at 80% 80%,
+            rgba(240,192,64,0.06) 0%, transparent 60%),
+        #080c14;
+    gap: 24px;
+}
+.demo-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    background: linear-gradient(135deg, #ffffff 0%, #a0d8ff 40%, var(--gold) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.demo-hero p {
+    font-size: 1.1rem;
+    color: var(--txt-mid);
+    max-width: 580px;
+    line-height: 1.7;
+}
+.demo-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.demo-badge {
+    background: rgba(0,180,255,0.08);
+    border: 1px solid rgba(0,180,255,0.25);
+    color: #80c8f0;
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+.demo-note {
+    font-size: 0.82rem;
+    color: rgba(100,160,200,0.5);
+    margin-top: 8px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HERO-3D БЛОК: hero-section + SVG blueprint overlay
+   Добавлено к шаблону. Шапка и её CSS не тронуты.
+   ══════════════════════════════════════════════════════════════════ */
+
+.hero-section {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* затемнение слева чтобы текст читался */
+.hero-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,
+        rgba(8,12,20,0.96) 0%,
+        rgba(8,12,20,0.82) 42%,
+        rgba(8,12,20,0.18) 72%,
+        transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ── Левый контент ── */
+.hero-content {
+    position: relative;
+    z-index: 5;
+    padding: 0 64px;
+    max-width: 54%;
+}
+
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 28px;
+    animation: hFadeUp 0.8s 0.1s both;
+}
+.badge-line { width: 36px; height: 1px; background: var(--neon); }
+.badge-text {
+    font-size: 0.67rem; font-weight: 500;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--neon);
+}
+.live-dot {
+    width: 6px; height: 6px; background: #22c55e;
+    border-radius: 50%; animation: livePulse 2s infinite;
+}
+@keyframes livePulse {
+    0%,100%{ box-shadow:0 0 0 0 rgba(34,197,94,.5) }
+    50%{ box-shadow:0 0 0 5px rgba(34,197,94,0) }
+}
+
+.hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 4.5vw, 5rem);
+    font-weight: 300; line-height: 1.05;
+    color: #fff; letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    animation: hFadeUp 0.8s 0.2s both;
+}
+.hero-title em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+.hero-roles {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin: 18px 0 24px;
+    animation: hFadeUp 0.8s 0.3s both;
+}
+.hero-role {
+    background: rgba(0,180,255,0.07);
+    border: 1px solid rgba(0,180,255,0.22);
+    color: #80c8f0; padding: 5px 13px;
+    border-radius: 30px; font-size: 0.8rem; font-weight: 500;
+}
+
+.hero-sub {
+    font-size: 0.95rem; color: var(--txt-mid); font-weight: 300;
+    margin-bottom: 40px; line-height: 1.78; max-width: 420px;
+    animation: hFadeUp 0.8s 0.35s both;
+}
+
+.h-btn-group {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: hFadeUp 0.8s 0.5s both;
+}
+.btn-hp {
+    background: var(--gold); color: #0a0500;
+    border: none; padding: 15px 40px;
+    font-family: var(--sans); font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.13em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 6px 28px var(--gold-glow);
+}
+.btn-hp:hover { background: #ffe060; transform: translateY(-2px); box-shadow: 0 12px 40px var(--gold-glow); }
+.btn-hs {
+    background: transparent; color: var(--txt-hi);
+    border: 1px solid rgba(0,180,255,0.3);
+    padding: 15px 40px;
+    font-family: var(--sans); font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.13em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: inline-block;
+}
+.btn-hs:hover { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 20px var(--neon-glow); transform: translateY(-2px); }
+
+@keyframes hFadeUp {
+    from { opacity:0; transform:translateY(22px) }
+    to   { opacity:1; transform:translateY(0) }
+}
+
+/* ── Правая 3D-панель ── */
+.hero-3d {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 50%;
+    z-index: 1;
+    overflow: hidden;
+}
+
+#scene-canvas {
+    position: absolute;
+    inset: 0; width: 100%; height: 100%;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SVG-РИСУНОК ЗАГОРОДНОГО ДОМА
+   Накладывается поверх Three.js canvas (z-index:3)
+   pointer-events:none — не мешает 3D-сцене
+   Все линии рисуются анимацией stroke-dashoffset
+   ══════════════════════════════════════════════════════════════════ */
+.house-svg {
+    position: absolute;
+    inset: 0; width: 100%; height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    animation: svgAppear 1s 0.4s ease forwards;
+}
+@keyframes svgAppear {
+    from { opacity:0; transform:scale(0.97) }
+    to   { opacity:1; transform:scale(1) }
+}
+
+/* Анимация рисования линий */
+@keyframes draw {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* Пульс точек */
+@keyframes nodePulse {
+    0%,100% { opacity:.6; r:3.5 }
+    50%      { opacity:1;  r:5.5 }
+}
+
+/* Вертикальный лейбл */
+.hero-vertical-label {
+    position: absolute; right: 32px; top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-size: 0.58rem; letter-spacing: 0.28em;
+    text-transform: uppercase; color: rgba(106,156,190,0.35);
+    font-weight: 500; white-space: nowrap; z-index: 4;
+}
+
+/* Скролл-индикатор */
+.scroll-indicator {
+    position: absolute; bottom: 40px; left: 52px;
+    display: flex; align-items: center; gap: 14px; z-index: 5;
+    animation: hFadeUp 0.8s 0.7s both;
+}
+.scroll-line {
+    width: 1px; height: 52px;
+    background: linear-gradient(180deg, var(--neon), transparent);
+    animation: scrollP 2s infinite;
+}
+@keyframes scrollP { 0%,100%{opacity:.3} 50%{opacity:1} }
+.scroll-text {
+    font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--txt-mid); writing-mode: vertical-rl;
+}
+
+@media (max-width:1000px) {
+    .hero-3d { display:none; }
+    .hero-content { max-width:100%; padding:0 28px; }
+    .scroll-indicator { left:28px; bottom:28px; }
+}
+@media (max-width:640px) {
+    .hero-content { padding: 0 20px; }
+    .hero-title { font-size: 2.2rem; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   SVG-КАРУСЕЛЬ: 10 этапов строительства
+   ══════════════════════════════════════════════════════════════ */
+
+/* Обёртка карусели занимает всю 3D-панель */
+.bp-carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Каждый слайд */
+.bp-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    pointer-events: none;
+}
+.bp-slide.active {
+    opacity: 1;
+}
+
+/* SVG внутри слайда */
+.bp-slide svg {
+    width: 100%; height: 100%;
+}
+
+/* ── Анимации линий / заливок ── */
+@keyframes draw  { to { stroke-dashoffset: 0; } }
+@keyframes fadeIn{ to { opacity: 1; } }
+@keyframes nodePulse {
+    0%,100%{ opacity:.6 }
+    50%    { opacity:1  }
+}
+@keyframes smokeDrift {
+    0%   { transform: translateY(0)   scaleX(1); opacity:.4 }
+    50%  { transform: translateY(-8px) scaleX(1.1); opacity:.6 }
+    100% { transform: translateY(-16px) scaleX(.9); opacity:0 }
+}
+
+/* ── Навигация карусели ── */
+.bp-nav {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    pointer-events: all;
+}
+
+.bp-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(0,180,255,0.3);
+    border: 1px solid rgba(0,180,255,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.bp-dot.active {
+    width: 20px;
+    border-radius: 3px;
+    background: var(--neon);
+    border-color: var(--neon);
+    box-shadow: 0 0 8px var(--neon-glow);
+}
+
+/* ── Стрелки ── */
+.bp-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(8,12,20,0.7);
+    border: 1px solid rgba(0,180,255,0.3);
+    cursor: pointer;
+    pointer-events: all;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    color: var(--neon);
+    transition: all 0.2s;
+    user-select: none;
+}
+.bp-arrow:hover {
+    background: rgba(0,180,255,0.15);
+    border-color: var(--neon);
+    box-shadow: 0 0 12px var(--neon-glow);
+}
+.bp-arrow-prev { left: 10px; }
+.bp-arrow-next { right: 44px; }
+
+/* ── Подпись этапа ── */
+.bp-stage-label {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.bp-stage-num {
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(0,180,255,0.5);
+}
+
+.bp-stage-title {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+
+/* Прогресс-бар */
+.bp-progress {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon), var(--gold));
+    z-index: 10;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 6px var(--neon-glow);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     БЛОК 12: HTML — ШАПКА (mc-header)
+     [glow] | [Логотип-карусель × 11] | [Вход · Каталог · Презентация · Поиск] | [Бургер]
+     Все тексты кнопок и слайды управляются через config/navigation.json
+     ═══════════════════════════════════════════════════════════════════════ -->
+<header class="mc-header" role="banner">
+
+    <!-- ░░ 12.0 Светящаяся полоска — декоративный акцент поверх шапки ░░ -->
+    <div class="mc-header-glow" aria-hidden="true"></div>
+
+    <!-- ░░ 12.1 ЛОГОТИП-КАРУСЕЛЬ
+         Источник: navigation.json → header.logo.slides (11 слайдов)
+         Клик → '/' (navigation.json → header.logo.link)
+         Интервал: 3500 мс, анимация: fade + translateY                  ░░ -->
+    <div class="mc-logo-carousel" id="logoCarousel"
+         role="img" aria-label="Дома-Цены.РФ — перейти на главную">
+        <div class="logo-slide active">Дома‑Цены<span class="tld">.РФ</span></div>
+        <div class="logo-slide">Заказчики<span class="tld"></span></div>
+        <div class="logo-slide">Покупатели<span class="tld"></span></div>
+        <div class="logo-slide">Вакансии<span class="tld"</span></div>
+        <div class="logo-slide">Объявления<span class="tld">.</span></div>
+        <div class="logo-slide">Онлайн‑Маркет<span class="tld">.</span></div>
+        <div class="logo-slide">Купить Дом<span class="tld">.</span></div>
+        <div class="logo-slide">Купить Землю<span class="tld">.</span></div>
+        <div class="logo-slide">Подрядчики<span class="tld">.</span></div>
+        <div class="logo-slide">Без Посредника<span class="tld">.</span></div>
+        <div class="logo-slide">Проекты<span class="tld">.</span></div>
+    </div>
+
+    <!-- ░░ 12.2 КНОПКИ ДЕСКТОП
+         Источник: navigation.json → header.actions
+         1. Вход в систему  (золотая)  → офис-онлайн.рф/login
+         2. Каталог         (синяя)    → /catalog.html
+         3. Презентация     (ghost)    → /presentation.html
+         4. Поиск           (ghost)    → открывает search-overlay         ░░ -->
+    <nav class="mc-actions" role="navigation" aria-label="Навигация">
+
+        <!-- 1. Вход в систему — navigation.json → header.actions[id=login] -->
+        <a href="https://офис-онлайн.рф/login?return=https://дома-цены.рф"
+           class="mc-button mc-button--gold"
+           id="btn-login">
+            <svg viewBox="0 0 24 24">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/>
+                <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            Вход в систему
+        </a>
+
+        <!-- 2. Каталог — navigation.json → header.actions[id=catalog] -->
+        <a href="/catalog.html"
+           class="mc-button mc-button--fill"
+           id="btn-catalog">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            Каталог
+        </a>
+
+        <!-- 3. Презентация — navigation.json → header.actions[id=presentation] -->
+        <a href="/presentation.html"
+           class="mc-button"
+           id="btn-presentation">
+            <svg viewBox="0 0 24 24">
+                <path d="M2 3h20"/>
+                <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/>
+                <path d="m7 21 5-5 5 5"/>
+            </svg>
+            Презентация
+        </a>
+
+        <!-- 4. Поиск — navigation.json → header.actions[id=search]
+             Клик открывает search-overlay ниже шапки                    -->
+        <button class="mc-button" id="btn-search" type="button"
+                aria-label="Открыть поиск" aria-expanded="false">
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+            Поиск
+        </button>
+    </nav>
+
+    <!-- ░░ 12.3 БУРГЕР-ИКОНКА (только <= 1000px) ░░ -->
+    <div class="burger-menu" id="burger"
+         role="button" tabindex="0"
+         aria-label="Открыть мобильное меню"
+         aria-expanded="false">
+        <span></span><span></span><span></span>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     БЛОК 13: ПОИСКОВАЯ ОВЕРЛЕЙ-ПАНЕЛЬ
+     Открывается кнопкой «Поиск» (#btn-search)
+     Данные: navigation.json → header.search (placeholder, voice_enabled)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="search-overlay" id="searchOverlay" role="search" aria-label="Поиск">
+    <div class="search-inner">
+        <div class="search-wrapper">
+            <!-- navigation.json → header.search.placeholder -->
+            <input type="search" class="search-input" id="headerSearch"
+                   placeholder="Найти: дом, участок, подрядчика, проект..."
+                   aria-label="Поиск по сайту" autocomplete="off">
+            <!-- navigation.json → header.search.voice_enabled: true -->
+            <button class="search-voice" id="voiceBtn" aria-label="Голосовой поиск">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                </svg>
+            </button>
+        </div>
+        <button class="search-close" id="searchClose" type="button">✕ Закрыть</button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     БЛОК 14: МОБИЛЬНОЕ МЕНЮ (выезжает слева)
+     Данные: navigation.json → mobile_menu.actions
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Мобильное меню">
+    <a href="https://офис-онлайн.рф/login?return=https://дома-цены.рф"
+       class="mc-button mc-button--gold mobile-toggle">Вход в систему</a>
+    <a href="/catalog.html"
+       class="mc-button mc-button--fill mobile-toggle">Каталог</a>
+    <a href="/presentation.html"
+       class="mc-button mobile-toggle">Презентация</a>
+    <div class="mobile-search">
+        <div class="search-wrapper">
+            <input type="search" class="search-input"
+                   placeholder="Найти: дом, участок, подрядчика..."
+                   aria-label="Поиск">
+            <button class="search-voice" aria-label="Голосовой поиск">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     БЛОК 15: ДЕМО-СТРАНИЦА (удалить в продакшн, заменить своим контентом)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="hero-section">
+
+    <!-- ══ ПРАВАЯ 3D-ПАНЕЛЬ ══ -->
+    <div class="hero-3d">
+
+        <!-- Three.js floating house -->
+        <canvas id="scene-canvas" aria-hidden="true"></canvas>
+
+        <!-- ══════════════════════════════════════════════════════════
+             SVG BLUEPRINT: ЗАГОРОДНЫЙ ДОМ
+             Слоёный рисунок: сетка → фундамент → стены → крыша →
+             окна → дверь → труба → размерные линии → подписи
+             Линии рисуются последовательно через stroke-dashoffset
+             ══════════════════════════════════════════════════════════ -->
+                <!-- ══════════════════════════════════════════════════════════
+             SVG-КАРУСЕЛЬ: 10 ЭТАПОВ СТРОИТЕЛЬСТВА
+             Каждый слайд — архитектурный чертёж нового этапа
+             Стиль: нeon #00b4ff + gold #f0c040, анимация draw
+             ══════════════════════════════════════════════════════════ -->
+        <div class="bp-carousel" id="bp-carousel">
+
+            <!-- Прогресс-бар -->
+            <div class="bp-progress" id="bp-progress" style="width:10%"></div>
+
+            <!-- Подпись этапа -->
+            <div class="bp-stage-label" id="bp-stage-label">
+                <span class="bp-stage-num" id="bp-stage-num">ЭТАП 01 / 10</span>
+                <span class="bp-stage-title" id="bp-stage-title">Геодезия и разметка</span>
+            </div>
+
+            <!-- Слайды -->
+        <div class="bp-slide  active" data-stage="01">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 01: Геодезия и разметка">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            <!-- Участок земли -->
+            <rect x="40" y="420" width="600" height="140" fill="url(#gSoil)" opacity="0" style="animation:fadeIn 0.6s 0.2s ease forwards"/>
+            <!-- Граница участка -->
+            <rect x="40" y="420" width="600" height="100" fill="none"
+                  stroke="#8b6914" stroke-width="1.5" stroke-dasharray="10,5" opacity="0" style="animation:fadeIn 0.5s 0.3s ease forwards" opacity="0.5"/>
+            <!-- Колышки разметки -->
+            <g opacity="0" style="animation:fadeIn 0.7s 0.6s ease forwards" stroke="#f0c040" stroke-width="1.8" filter="url(#fg)" opacity="0.7">
+                <line x1="120" y1="430" x2="120" y2="400"/>
+                <line x1="560" y1="430" x2="560" y2="400"/>
+                <line x1="120" y1="330" x2="120" y2="300"/>
+                <line x1="560" y1="330" x2="560" y2="300"/>
+            </g>
+            <!-- Разметочные нити -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.0s ease forwards" stroke="#f0c040" stroke-width="0.9" stroke-dasharray="6,4" opacity="0.5" filter="url(#fg)">
+                <line x1="120" y1="404" x2="560" y2="404"/>
+                <line x1="120" y1="304" x2="560" y2="304"/>
+                <line x1="120" y1="404" x2="120" y2="304"/>
+                <line x1="560" y1="404" x2="560" y2="304"/>
+                <!-- Диагонали (проверка прямых углов) -->
+                <line x1="120" y1="404" x2="560" y2="304" opacity="0.3"/>
+                <line x1="560" y1="404" x2="120" y2="304" opacity="0.3"/>
+            </g>
+            <!-- Теодолит -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.3s ease forwards">
+                <rect x="310" y="268" width="28" height="28" fill="rgba(240,192,64,0.1)" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" rx="3"/>
+                <line x1="324" y1="268" x2="324" y2="240" stroke="#f0c040" stroke-width="1.2" filter="url(#fg)" opacity="0.6"/>
+                <circle cx="324" cy="237" r="5" fill="rgba(240,192,64,0.2)" stroke="#f0c040" stroke-width="1.2" filter="url(#fg)" opacity="0.7"/>
+                <line x1="310" y1="296" x2="338" y2="296" stroke="#f0c040" stroke-width="2" filter="url(#fg)" opacity="0.5"/>
+                <line x1="316" y1="296" x2="316" y2="310" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" opacity="0.5"/>
+                <line x1="332" y1="296" x2="332" y2="310" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" opacity="0.5"/>
+            </g>
+            <!-- Лазерный луч теодолита -->
+            <line x1="338" y1="282" x2="560" y2="304" stroke="#f0c040" stroke-width="0.7" stroke-dasharray="3,3" opacity="0.35" opacity="0" style="animation:fadeIn 0.5s 1.4s ease forwards" filter="url(#fg)"/>
+            <!-- Размерные стрелки -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.6s ease forwards" stroke="#00b4ff" stroke-width="0.8" opacity="0.45">
+                <line x1="120" y1="460" x2="560" y2="460"/>
+                <line x1="120" y1="454" x2="120" y2="466"/>
+                <line x1="560" y1="454" x2="560" y2="466"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.5s 1.8s ease forwards" font-family="DM Sans, sans-serif">
+                <text x="340" y="478" text-anchor="middle" fill="#00b4ff" font-size="10" opacity="0.5" filter="url(#ft)" letter-spacing="1.5">УЧАСТОК: 15×20 м</text>
+            </g>
+            <!-- Компас -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.5s ease forwards">
+                <circle cx="76" cy="90" r="28" fill="rgba(8,12,20,0.7)" stroke="#00b4ff" stroke-width="1.2" filter="url(#fn)" opacity="0.6"/>
+                <line x1="76" y1="66" x2="76" y2="114" stroke="#00b4ff" stroke-width="0.8" opacity="0.4"/>
+                <line x1="52" y1="90" x2="100" y2="90" stroke="#00b4ff" stroke-width="0.8" opacity="0.4"/>
+                <polygon points="76,70 72,90 76,86 80,90" fill="#f0c040" filter="url(#fg)" opacity="0.8"/>
+                <polygon points="76,110 72,90 76,94 80,90" fill="#00b4ff" filter="url(#fn)" opacity="0.5"/>
+                <text x="76" y="58" text-anchor="middle" fill="#f0c040" font-size="9" font-family="DM Sans" opacity="0.6">С</text>
+            </g>
+            <circle cx="120" cy="404" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.0s ease forwards, nodePulse 2.8s 1.5s infinite"/>
+            <circle cx="560" cy="404" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.1s ease forwards, nodePulse 2.8s 1.6s infinite"/>
+            <circle cx="120" cy="304" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.2s ease forwards, nodePulse 2.8s 1.7s infinite"/>
+            <circle cx="560" cy="304" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.3s ease forwards, nodePulse 2.8s 1.8s infinite"/>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="02">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 02: Земляные работы">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            <!-- Профиль грунта -->
+            <path d="M20 440 L20 520 L660 520 L660 440 Q500 445 340 450 Q180 455 20 440 Z"
+                  fill="url(#gSoil)" opacity="0" style="animation:fadeIn 0.7s 0.2s ease forwards"/>
+            <!-- Котлован контур -->
+            <path d="M100 440 L100 500 L580 500 L580 440"
+                  fill="none" stroke="#00b4ff" stroke-width="2" filter="url(#fn)"
+                  stroke-dasharray="970" stroke-dashoffset="970"
+                  style="animation:draw 2s 0.4s ease forwards"/>
+            <!-- Слои грунта -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.8s ease forwards" stroke="#8b6914" stroke-width="0.8" stroke-dasharray="8,4" opacity="0.4">
+                <line x1="100" y1="460" x2="580" y2="460"/>
+                <line x1="100" y1="475" x2="580" y2="475"/>
+                <line x1="100" y1="490" x2="580" y2="490"/>
+            </g>
+            <!-- Экскаватор (схематичный) -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.1s ease forwards" stroke="#f0c040" stroke-width="1.8" filter="url(#fg)" opacity="0.6">
+                <!-- Кузов -->
+                <rect x="440" y="380" width="80" height="45" fill="rgba(240,192,64,0.08)" rx="4"/>
+                <!-- Кабина -->
+                <rect x="490" y="360" width="36" height="26" fill="rgba(240,192,64,0.1)" rx="3"/>
+                <!-- Гусеницы -->
+                <rect x="436" y="422" width="88" height="10" fill="rgba(240,192,64,0.06)" rx="5"/>
+                <!-- Стрела -->
+                <line x1="444" y1="388" x2="380" y2="330"/>
+                <line x1="380" y1="330" x2="330" y2="370"/>
+                <!-- Ковш -->
+                <path d="M320 365 L335 380 L345 370 L330 358 Z" fill="rgba(240,192,64,0.15)" stroke="#f0c040" stroke-width="1.5"/>
+            </g>
+            <!-- Вывезенный грунт (куча) -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.4s ease forwards" fill="url(#gSoil)">
+                <ellipse cx="120" cy="438" rx="60" ry="18" opacity="0.7"/>
+            </g>
+            <path d="M65 438 Q90 415 120 410 Q150 415 175 438"
+                  fill="url(#gSoil)" stroke="#8b6914" stroke-width="1" opacity="0.5" opacity="0" style="animation:fadeIn 0.5s 1.4s ease forwards"/>
+            <!-- Отметки глубины -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.6s ease forwards" stroke="#00b4ff" stroke-width="0.8" opacity="0.4">
+                <line x1="65" y1="440" x2="65" y2="500"/>
+                <line x1="59" y1="440" x2="71" y2="440"/>
+                <line x1="59" y1="500" x2="71" y2="500"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.5s 1.8s ease forwards" font-family="DM Sans, sans-serif">
+                <text x="45" y="474" text-anchor="middle" fill="#00b4ff" font-size="9.5" opacity="0.5" filter="url(#ft)" transform="rotate(-90,45,474)">1 500 мм</text>
+                <text x="340" y="515" text-anchor="middle" fill="#00b4ff" font-size="10" opacity="0.5" filter="url(#ft)" letter-spacing="1.5">КОТЛОВАН</text>
+            </g>
+            <circle cx="100" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 0.9s ease forwards, nodePulse 2.8s 1.4s infinite"/>
+            <circle cx="580" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.0s ease forwards, nodePulse 2.8s 1.5s infinite"/>
+            <circle cx="100" cy="500" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.1s ease forwards, nodePulse 2.8s 1.6s infinite"/>
+            <circle cx="580" cy="500" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.2s ease forwards, nodePulse 2.8s 1.7s infinite"/>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="03">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 03: Фундамент">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            <!-- Разметка котлована -->
+            <g opacity="0" style="animation:fadeIn 0.5s 0.1s ease forwards">
+                <line x1="100" y1="480" x2="580" y2="480" stroke="#f0c040" stroke-width="1" opacity="0.3" stroke-dasharray="6,4"/>
+                <line x1="100" y1="480" x2="100" y2="440" stroke="#f0c040" stroke-width="1" opacity="0.3" stroke-dasharray="4,3"/>
+                <line x1="580" y1="480" x2="580" y2="440" stroke="#f0c040" stroke-width="1" opacity="0.3" stroke-dasharray="4,3"/>
+            </g>
+            <!-- Грунт -->
+            <rect x="80" y="460" width="520" height="90" fill="url(#gSoil)" opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards"/>
+            <!-- Контур котлована -->
+            <rect x="80" y="460" width="520" height="90" fill="none" rx="2"
+                  stroke="#8b6914" stroke-width="1.5" stroke-dasharray="1220" stroke-dashoffset="1220" style="animation:draw 1.5s 0.4s ease forwards" filter="url(#fn)"/>
+            <!-- Арматура -->
+            <g opacity="0" style="animation:fadeIn 0.8s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.5" opacity="0.5">
+                <line x1="130" y1="462" x2="130" y2="548"/>
+                <line x1="200" y1="462" x2="200" y2="548"/>
+                <line x1="270" y1="462" x2="270" y2="548"/>
+                <line x1="340" y1="462" x2="340" y2="548"/>
+                <line x1="410" y1="462" x2="410" y2="548"/>
+                <line x1="480" y1="462" x2="480" y2="548"/>
+                <line x1="550" y1="462" x2="550" y2="548"/>
+                <line x1="80"  y1="490" x2="600" y2="490"/>
+                <line x1="80"  y1="520" x2="600" y2="520"/>
+            </g>
+            <!-- Опалубка -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.6s ease forwards" stroke="#f0c040" stroke-width="1.5" opacity="0.45" filter="url(#fg)">
+                <line x1="80"  y1="440" x2="80"  y2="385"/>
+                <line x1="100" y1="440" x2="100" y2="385"/>
+                <line x1="600" y1="440" x2="600" y2="385"/>
+                <line x1="620" y1="440" x2="620" y2="385"/>
+                <line x1="80"  y1="385" x2="100" y2="385"/>
+                <line x1="600" y1="385" x2="620" y2="385"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.5s 2.0s ease forwards" stroke="#00b4ff" stroke-width="0.8" opacity="0.4">
+                <line x1="80" y1="510" x2="620" y2="510"/>
+                <line x1="80" y1="504" x2="80" y2="516"/>
+                <line x1="620" y1="504" x2="620" y2="516"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.5s 2.2s ease forwards" font-family="DM Sans, sans-serif">
+                <text x="350" y="527" text-anchor="middle" fill="#00b4ff" font-size="10" opacity="0.5" filter="url(#ft)" letter-spacing="1.5">ФУНДАМЕНТ: 15 000 мм</text>
+            </g>
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.8s ease forwards, nodePulse 2.8s 2.3s infinite"/>
+            <circle cx="620" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="04">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 04: Возведение стен">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Кладка кирпича — нижняя часть стен (3 ряда) -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.8s ease forwards">
+                <!-- Заливка стен частичная -->
+                <rect x="100" y="380" width="60" height="60" fill="url(#gWall)"/>
+                <rect x="520" y="380" width="60" height="60" fill="url(#gWall)"/>
+            </g>
+            <!-- Левая стена partial -->
+            <line x1="100" y1="440" x2="100" y2="380"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)"
+                  stroke-dasharray="62" stroke-dashoffset="62" style="animation:draw 0.8s 0.5s ease forwards"/>
+            <line x1="160" y1="440" x2="160" y2="380"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)"
+                  stroke-dasharray="62" stroke-dashoffset="62" style="animation:draw 0.8s 0.65s ease forwards"/>
+            <!-- Правая стена partial -->
+            <line x1="520" y1="440" x2="520" y2="380"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)"
+                  stroke-dasharray="62" stroke-dashoffset="62" style="animation:draw 0.8s 0.5s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="380"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)"
+                  stroke-dasharray="62" stroke-dashoffset="62" style="animation:draw 0.8s 0.65s ease forwards"/>
+            <!-- Горизонтальные ряды кладки -->
+            <g opacity="0" style="animation:fadeIn 0.5s 0.9s ease forwards" stroke="#00b4ff" stroke-width="0.9" opacity="0.4">
+                <line x1="100" y1="420" x2="160" y2="420"/>
+                <line x1="100" y1="400" x2="160" y2="400"/>
+                <line x1="100" y1="380" x2="160" y2="380"/>
+                <line x1="520" y1="420" x2="580" y2="420"/>
+                <line x1="520" y1="400" x2="580" y2="400"/>
+                <line x1="520" y1="380" x2="580" y2="380"/>
+            </g>
+            <!-- Строительные леса -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.4s ease forwards" stroke="#f0c040" stroke-width="1.2" opacity="0.35">
+                <line x1="80" y1="375" x2="80" y2="445"/>
+                <line x1="175" y1="375" x2="175" y2="445"/>
+                <line x1="80" y1="390" x2="175" y2="390"/>
+                <line x1="80" y1="410" x2="175" y2="410"/>
+                <line x1="80" y1="430" x2="175" y2="430"/>
+                <!-- Настил -->
+                <rect x="78" y="374" width="99" height="5" fill="rgba(240,192,64,0.12)" stroke="#f0c040" stroke-width="0.8"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.7s 1.4s ease forwards" stroke="#f0c040" stroke-width="1.2" opacity="0.35">
+                <line x1="505" y1="375" x2="505" y2="445"/>
+                <line x1="600" y1="375" x2="600" y2="445"/>
+                <line x1="505" y1="390" x2="600" y2="390"/>
+                <line x1="505" y1="410" x2="600" y2="410"/>
+                <line x1="505" y1="430" x2="600" y2="430"/>
+                <rect x="503" y="374" width="99" height="5" fill="rgba(240,192,64,0.12)" stroke="#f0c040" stroke-width="0.8"/>
+            </g>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="05">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 05: Перекрытия и кровля">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Полные стены заливка -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <!-- Левая стена -->
+            <line x1="100" y1="440" x2="100" y2="255"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 1.0s 0.4s ease forwards"/>
+            <!-- Правая стена -->
+            <line x1="580" y1="440" x2="580" y2="255"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 1.0s 0.55s ease forwards"/>
+            <!-- Верх стены -->
+            <line x1="100" y1="255" x2="580" y2="255"
+                  stroke="#00b4ff" stroke-width="2.2" filter="url(#fn)" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 1.1s 0.7s ease forwards"/>
+            <!-- Ряды кладки -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.2s ease forwards" stroke="#00b4ff" stroke-width="0.7" opacity="0.22">
+                <line x1="100" y1="440" x2="580" y2="440"/>
+                <line x1="100" y1="420" x2="580" y2="420"/>
+                <line x1="100" y1="400" x2="580" y2="400"/>
+                <line x1="100" y1="380" x2="580" y2="380"/>
+                <line x1="100" y1="360" x2="580" y2="360"/>
+                <line x1="100" y1="340" x2="580" y2="340"/>
+                <line x1="100" y1="320" x2="580" y2="320"/>
+                <line x1="100" y1="300" x2="580" y2="300"/>
+                <line x1="100" y1="280" x2="580" y2="280"/>
+            </g>
+            <!-- Уголковые столбы (колонны) -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.9s ease forwards" stroke="#f0c040" stroke-width="1.5" opacity="0.35" filter="url(#fg)">
+                <rect x="100" y="255" width="18" height="185" fill="rgba(240,192,64,0.06)"/>
+                <rect x="562" y="255" width="18" height="185" fill="rgba(240,192,64,0.06)"/>
+            </g>
+            <!-- Леса строительные -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.6s ease forwards" stroke="#f0c040" stroke-width="1" opacity="0.28">
+                <line x1="70"  y1="250" x2="70"  y2="450"/>
+                <line x1="610" y1="250" x2="610" y2="450"/>
+                <line x1="70"  y1="280" x2="100" y2="280"/>
+                <line x1="580" y1="280" x2="610" y2="280"/>
+                <line x1="70"  y1="330" x2="100" y2="330"/>
+                <line x1="580" y1="330" x2="610" y2="330"/>
+                <line x1="70"  y1="380" x2="100" y2="380"/>
+                <line x1="580" y1="380" x2="610" y2="380"/>
+                <rect x="66"  y="249" width="36" height="5" fill="rgba(240,192,64,0.1)"/>
+                <rect x="606" y="249" width="36" height="5" fill="rgba(240,192,64,0.1)"/>
+            </g>
+            <circle cx="100" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.8s ease forwards, nodePulse 2.8s 2.3s infinite"/>
+            <circle cx="580" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <!-- Стропильная система — деревянный каркас -->
+            <!-- Конёк -->
+            <line x1="340" y1="85" x2="340" y2="105"
+                  stroke="#f0c040" stroke-width="2" filter="url(#fg)" stroke-dasharray="22" stroke-dashoffset="22" style="animation:draw 0.4s 0.3s ease forwards"/>
+            <!-- Стропила -->
+            <line x1="80"  y1="255" x2="340" y2="85"
+                  stroke="#f0c040" stroke-width="2.2" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 1.1s 0.5s ease forwards"/>
+            <line x1="600" y1="255" x2="340" y2="85"
+                  stroke="#f0c040" stroke-width="2.2" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 1.1s 0.65s ease forwards"/>
+            <!-- Затяжки (горизонтальные балки) -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.4" opacity="0.5" filter="url(#fg)">
+                <line x1="140" y1="220" x2="542" y2="220"/>
+                <line x1="180" y1="185" x2="502" y2="185"/>
+                <line x1="220" y1="150" x2="462" y2="150"/>
+            </g>
+            <!-- Вертикальные стойки -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.3s ease forwards" stroke="#f0c040" stroke-width="1.2" opacity="0.4" filter="url(#fg)">
+                <line x1="200" y1="255" x2="200" y2="185"/>
+                <line x1="270" y1="255" x2="270" y2="150"/>
+                <line x1="340" y1="255" x2="340" y2="85"/>
+                <line x1="412" y1="255" x2="412" y2="150"/>
+                <line x1="480" y1="255" x2="480" y2="185"/>
+            </g>
+            <!-- Нависание -->
+            <line x1="80"  y1="255" x2="100" y2="255"
+                  stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="22" stroke-dashoffset="22" style="animation:draw 0.4s 1.5s ease forwards"/>
+            <line x1="600" y1="255" x2="580" y2="255"
+                  stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="22" stroke-dashoffset="22" style="animation:draw 0.4s 1.6s ease forwards"/>
+            <circle cx="340" cy="85" r="3.5" fill="#f0c040" filter="url(#fg)" opacity="0" style="animation:fadeIn 0.4s 1.8s ease forwards, nodePulse 2.8s 2.3s infinite"/>
+            <circle cx="80" cy="255" r="3.5" fill="#f0c040" filter="url(#fg)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="255" r="3.5" fill="#f0c040" filter="url(#fg)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="06">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 06: Кровельное покрытие">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Стены полные -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <line x1="100" y1="440" x2="100" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.8s 0.3s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.8s 0.4s ease forwards"/>
+            <line x1="100" y1="255" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 0.8s 0.5s ease forwards"/>
+            <!-- Крыша заполненная -->
+            <polygon points="340,72 60,255 620,255" fill="url(#gRoof)" opacity="0" style="animation:fadeIn 0.6s 0.7s ease forwards"/>
+            <!-- Скаты -->
+            <line x1="60"  y1="255" x2="340" y2="72"
+                  stroke="#f0c040" stroke-width="2.8" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 1.1s 0.9s ease forwards"/>
+            <line x1="620" y1="255" x2="340" y2="72"
+                  stroke="#f0c040" stroke-width="2.8" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 1.1s 1.05s ease forwards"/>
+            <line x1="60"  y1="255" x2="100" y2="255" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.4s 1.4s ease forwards"/>
+            <line x1="620" y1="255" x2="580" y2="255" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.4s 1.5s ease forwards"/>
+            <!-- Конёк -->
+            <line x1="340" y1="72" x2="340" y2="88" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" stroke-dasharray="18" stroke-dashoffset="18" style="animation:draw 0.3s 1.6s ease forwards"/>
+            <!-- Мансарда -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.8s ease forwards">
+                <rect x="278" y="152" width="124" height="70"
+                      fill="rgba(240,192,64,0.07)" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)"/>
+                <line x1="340" y1="152" x2="340" y2="222" stroke="#f0c040" stroke-width="0.9" opacity="0.5"/>
+                <line x1="278" y1="187" x2="402" y2="187" stroke="#f0c040" stroke-width="0.9" opacity="0.5"/>
+            </g>
+            <!-- Труба -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.9s ease forwards">
+                <rect x="400" y="78" width="36" height="58"
+                      fill="rgba(8,12,20,0.6)" stroke="#f0c040" stroke-width="1.8" filter="url(#fg)"/>
+                <path d="M408 76 Q403 60 411 48" fill="none" stroke="#f0c040" stroke-width="1.2" opacity="0.4" stroke-dasharray="5,5"/>
+                <path d="M422 76 Q417 58 425 44" fill="none" stroke="#f0c040" stroke-width="1" opacity="0.3" stroke-dasharray="5,5"/>
+            </g>
+            <circle cx="340" cy="72" r="3.5" fill="#f0c040" filter="url(#fg)" opacity="0" style="animation:fadeIn 0.4s 1.7s ease forwards, nodePulse 2.8s 2.2s infinite"/>
+            <circle cx="60" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.8s ease forwards, nodePulse 2.8s 2.3s infinite"/>
+            <circle cx="620" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="07">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 07: Окна, двери, монтаж">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Стены -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.0s ease forwards"/>
+            <line x1="100" y1="440" x2="100" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.6s 0.1s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.6s 0.2s ease forwards"/>
+            <line x1="100" y1="255" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 0.6s 0.3s ease forwards"/>
+            <!-- Крыша -->
+            <polygon points="340,72 60,255 620,255" fill="url(#gRoof)" opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards"/>
+            <line x1="60"  y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2.6" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.9s 0.4s ease forwards"/>
+            <line x1="620" y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2.6" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.9s 0.5s ease forwards"/>
+            <line x1="60"  y1="255" x2="100" y2="255" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.3s 0.9s ease forwards"/>
+            <line x1="620" y1="255" x2="580" y2="255" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.3s 1.0s ease forwards"/>
+            
+            <!-- Два окна -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards">
+                <rect x="140" y="294" width="98" height="76"
+                      fill="rgba(0,180,255,0.07)" stroke="#00b4ff" stroke-width="1.8" filter="url(#fn)"/>
+                <line x1="189" y1="294" x2="189" y2="370" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="140" y1="332" x2="238" y2="332" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="130" y1="371" x2="248" y2="371" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" opacity="0.5"/>
+                <line x1="148" y1="302" x2="160" y2="314" stroke="#a8e8ff" stroke-width="0.8" opacity="0.3"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.6s 0.2s ease forwards">
+                <rect x="448" y="294" width="98" height="76"
+                      fill="rgba(0,180,255,0.07)" stroke="#00b4ff" stroke-width="1.8" filter="url(#fn)"/>
+                <line x1="497" y1="294" x2="497" y2="370" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="448" y1="332" x2="546" y2="332" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="438" y1="371" x2="556" y2="371" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" opacity="0.5"/>
+                <line x1="456" y1="302" x2="468" y2="314" stroke="#a8e8ff" stroke-width="0.8" opacity="0.3"/>
+            </g>
+            <!-- Дверь -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards">
+                <rect x="296" y="348" width="90" height="92"
+                      fill="rgba(0,180,255,0.06)" stroke="#00b4ff" stroke-width="2" filter="url(#fn)"/>
+                <path d="M296 348 Q341 316 386 348" fill="none" stroke="#00b4ff" stroke-width="1.4" filter="url(#fn)" opacity="0.7"/>
+                <circle cx="372" cy="396" r="5" fill="#00b4ff" filter="url(#fn)" opacity="0.9"/>
+                <rect x="306" y="358" width="30" height="20" fill="none" stroke="#00b4ff" stroke-width="0.7" opacity="0.3"/>
+                <rect x="346" y="358" width="30" height="20" fill="none" stroke="#00b4ff" stroke-width="0.7" opacity="0.3"/>
+            </g>
+            <!-- Подпись монтаж -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.6s ease forwards" font-family="DM Sans, sans-serif">
+                <text x="189" y="388" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="8.5" letter-spacing="1.5">СПАЛЬНЯ</text>
+                <text x="340" y="420" text-anchor="middle" fill="rgba(255,255,255,0.14)" font-size="9" letter-spacing="2">ГОСТИНАЯ</text>
+                <text x="497" y="388" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="8.5" letter-spacing="1.5">КУХНЯ</text>
+            </g>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="08">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 08: Инженерные системы">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Стены + крыша силуэт -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.0s ease forwards"/>
+            <line x1="100" y1="440" x2="100" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.6" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.1s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.6" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.2s ease forwards"/>
+            <line x1="100" y1="255" x2="580" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.6" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 0.5s 0.3s ease forwards"/>
+            <polygon points="340,72 60,255 620,255" fill="url(#gRoof)" opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards" opacity="0.5"/>
+            <line x1="60"  y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2" filter="url(#fg)" opacity="0.6" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.7s 0.4s ease forwards"/>
+            <line x1="620" y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2" filter="url(#fg)" opacity="0.6" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.7s 0.5s ease forwards"/>
+            <!-- ВОДОСНАБЖЕНИЕ — синие трубы -->
+            <g opacity="0" style="animation:fadeIn 0.7s 0.8s ease forwards" stroke="#60c8ff" stroke-width="2.2" filter="url(#fn)">
+                <line x1="200" y1="440" x2="200" y2="350"/>
+                <line x1="200" y1="350" x2="160" y2="350"/>
+                <line x1="160" y1="350" x2="160" y2="294"/>
+                <!-- развилка -->
+                <line x1="200" y1="380" x2="450" y2="380"/>
+                <line x1="450" y1="380" x2="450" y2="294"/>
+                <!-- кружок — кран -->
+                <circle cx="200" cy="350" r="6" fill="rgba(96,200,255,0.2)" stroke="#60c8ff" stroke-width="1.5"/>
+                <circle cx="450" cy="380" r="6" fill="rgba(96,200,255,0.2)" stroke="#60c8ff" stroke-width="1.5"/>
+            </g>
+            <!-- КАНАЛИЗАЦИЯ — тёмно-серые трубы -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.1s ease forwards" stroke="#8888aa" stroke-width="2" opacity="0.6">
+                <line x1="320" y1="440" x2="320" y2="490"/>
+                <line x1="240" y1="440" x2="240" y2="480"/>
+                <line x1="240" y1="480" x2="320" y2="490"/>
+            </g>
+            <!-- ЭЛЕКТРИКА — жёлтые трассы -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.4s ease forwards" stroke="#f0c040" stroke-width="1.4" opacity="0.55" stroke-dasharray="8,3">
+                <line x1="100" y1="280" x2="580" y2="280"/>
+                <line x1="180" y1="280" x2="180" y2="370"/>
+                <line x1="340" y1="280" x2="340" y2="350"/>
+                <line x1="490" y1="280" x2="490" y2="350"/>
+                <!-- Розетки -->
+                <rect x="174" y="366" width="12" height="10" fill="rgba(240,192,64,0.15)" stroke="#f0c040" stroke-width="1"/>
+                <rect x="334" y="346" width="12" height="10" fill="rgba(240,192,64,0.15)" stroke="#f0c040" stroke-width="1"/>
+                <rect x="484" y="346" width="12" height="10" fill="rgba(240,192,64,0.15)" stroke="#f0c040" stroke-width="1"/>
+            </g>
+            <!-- ОТОПЛЕНИЕ — красные трубы -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.7s ease forwards" stroke="#ef4444" stroke-width="1.8" opacity="0.5">
+                <line x1="130" y1="430" x2="560" y2="430"/>
+                <line x1="560" y1="430" x2="560" y2="330"/>
+                <line x1="560" y1="330" x2="130" y2="330"/>
+                <line x1="130" y1="330" x2="130" y2="430"/>
+                <!-- Радиаторы -->
+                <rect x="138" y="370" width="40" height="20" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.2"/>
+                <rect x="506" y="370" width="40" height="20" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.2"/>
+            </g>
+            <!-- Легенда -->
+            <g opacity="0" style="animation:fadeIn 0.6s 2.2s ease forwards" font-family="DM Sans, sans-serif" font-size="8.5">
+                <text x="50" y="56" fill="#60c8ff" opacity="0.7">● Водоснабжение</text>
+                <text x="50" y="72" fill="#8888aa" opacity="0.7">● Канализация</text>
+                <text x="50" y="88" fill="#f0c040" opacity="0.7">● Электрика</text>
+                <text x="50" y="104" fill="#ef4444" opacity="0.7">● Отопление</text>
+            </g>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="09">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 09: Черновая и чистовая отделка">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- Стены + крыша силуэт -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.0s ease forwards"/>
+            <line x1="100" y1="440" x2="100" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.5" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.1s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.5" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.2s ease forwards"/>
+            <line x1="100" y1="255" x2="580" y2="255" stroke="#00b4ff" stroke-width="1.5" filter="url(#fn)" opacity="0.5" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 0.5s 0.3s ease forwards"/>
+            <polygon points="340,72 60,255 620,255" fill="url(#gRoof)" opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards" opacity="0.5"/>
+            <line x1="60"  y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2" filter="url(#fg)" opacity="0.6" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.7s 0.4s ease forwards"/>
+            <line x1="620" y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2" filter="url(#fg)" opacity="0.6" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.7s 0.5s ease forwards"/>
+            <!-- Перегородки черновые -->
+            <g opacity="0" style="animation:fadeIn 0.7s 0.8s ease forwards" stroke="#00b4ff" stroke-width="1.8" filter="url(#fn)">
+                <line x1="270" y1="440" x2="270" y2="255"/>
+                <line x1="420" y1="440" x2="420" y2="255"/>
+                <!-- Дверные проёмы -->
+                <line x1="270" y1="440" x2="270" y2="388"/>
+                <line x1="270" y1="360" x2="270" y2="255"/>
+                <line x1="420" y1="440" x2="420" y2="388"/>
+                <line x1="420" y1="360" x2="420" y2="255"/>
+            </g>
+            <!-- Черновая стяжка пола — штриховка -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.2s ease forwards" stroke="#00b4ff" stroke-width="0.7" opacity="0.28" stroke-dasharray="4,8">
+                <line x1="100" y1="438" x2="270" y2="438"/>
+                <line x1="100" y1="430" x2="270" y2="430"/>
+                <line x1="100" y1="422" x2="270" y2="422"/>
+                <line x1="270" y1="438" x2="420" y2="438"/>
+                <line x1="270" y1="430" x2="420" y2="430"/>
+                <line x1="270" y1="422" x2="420" y2="422"/>
+                <line x1="420" y1="438" x2="580" y2="438"/>
+                <line x1="420" y1="430" x2="580" y2="430"/>
+                <line x1="420" y1="422" x2="580" y2="422"/>
+            </g>
+            <!-- Штукатурка стен — пунктир поверх стен -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.5s ease forwards" stroke="#a0c8e8" stroke-width="0.6" opacity="0.22" stroke-dasharray="3,6">
+                <line x1="108" y1="255" x2="108" y2="440"/>
+                <line x1="572" y1="255" x2="572" y2="440"/>
+                <line x1="278" y1="255" x2="278" y2="388"/>
+                <line x1="278" y1="360" x2="278" y2="255"/>
+                <line x1="428" y1="255" x2="428" y2="388"/>
+                <line x1="428" y1="360" x2="428" y2="255"/>
+            </g>
+            <!-- Метки -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.8s ease forwards" font-family="DM Sans, sans-serif" letter-spacing="2">
+                <text x="185" y="360" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="8.5">СПАЛЬНЯ</text>
+                <text x="345" y="360" text-anchor="middle" fill="rgba(255,255,255,0.14)" font-size="9">ГОСТИНАЯ</text>
+                <text x="500" y="360" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="8.5">КУХНЯ</text>
+            </g>
+            <!-- Стрелки с подписями -->
+            <g opacity="0" style="animation:fadeIn 0.5s 2.0s ease forwards" font-family="DM Sans, sans-serif" font-size="8.5" fill="#00b4ff" opacity="0.55">
+                <text x="630" y="350">← Штукатурка</text>
+                <text x="630" y="430">← Стяжка</text>
+            </g>
+            </svg>
+        </div>
+        <div class="bp-slide" data-stage="10">
+            <svg viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMidYMid meet"
+                 aria-label="Этап 10: Дом под ключ">
+        <defs>
+            <filter id="fn" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fg" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ft">
+                <feGaussianBlur stdDeviation="1.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="gFound" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#00b4ff" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#00b4ff" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gSoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#8b6914" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#8b6914" stop-opacity="0.04"/>
+            </linearGradient>
+            <linearGradient id="gFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#f0c040" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#f0c040" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+
+            <g opacity="0.05" stroke="#00b4ff" stroke-width="0.5">
+                <line x1="60" y1="20" x2="60" y2="560"/><line x1="120" y1="20" x2="120" y2="560"/>
+                <line x1="180" y1="20" x2="180" y2="560"/><line x1="240" y1="20" x2="240" y2="560"/>
+                <line x1="300" y1="20" x2="300" y2="560"/><line x1="360" y1="20" x2="360" y2="560"/>
+                <line x1="420" y1="20" x2="420" y2="560"/><line x1="480" y1="20" x2="480" y2="560"/>
+                <line x1="540" y1="20" x2="540" y2="560"/><line x1="600" y1="20" x2="600" y2="560"/>
+                <line x1="20" y1="60"  x2="660" y2="60"/> <line x1="20" y1="120" x2="660" y2="120"/>
+                <line x1="20" y1="180" x2="660" y2="180"/><line x1="20" y1="240" x2="660" y2="240"/>
+                <line x1="20" y1="300" x2="660" y2="300"/><line x1="20" y1="360" x2="660" y2="360"/>
+                <line x1="20" y1="420" x2="660" y2="420"/><line x1="20" y1="480" x2="660" y2="480"/>
+                <line x1="20" y1="520" x2="660" y2="520"/>
+            </g>
+
+            
+            <!-- Залитый фундамент -->
+            <rect x="80" y="440" width="520" height="55" fill="url(#gFound)" opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards"/>
+            <rect x="80" y="440" width="520" height="55" fill="none" rx="2"
+                  stroke="#00b4ff" stroke-width="2.2" stroke-dasharray="1150" stroke-dashoffset="1150" style="animation:draw 1.8s 0.2s ease forwards" filter="url(#fn)"/>
+            <!-- Арматурные шпильки торчат наверх -->
+            <g opacity="0" style="animation:fadeIn 0.7s 1.2s ease forwards" stroke="#f0c040" stroke-width="1.8" opacity="0.6" filter="url(#fg)">
+                <line x1="150" y1="440" x2="150" y2="415"/>
+                <line x1="220" y1="440" x2="220" y2="415"/>
+                <line x1="300" y1="440" x2="300" y2="415"/>
+                <line x1="380" y1="440" x2="380" y2="415"/>
+                <line x1="460" y1="440" x2="460" y2="415"/>
+                <line x1="530" y1="440" x2="530" y2="415"/>
+            </g>
+            <!-- Узловые точки -->
+            <circle cx="80" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <circle cx="600" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards, nodePulse 2.8s 2.5s infinite"/>
+            <circle cx="80" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <circle cx="600" cy="495" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 2.1s ease forwards, nodePulse 2.8s 2.6s infinite"/>
+            <!-- ПОЛНЫЙ ДОМ — все слои -->
+            <!-- Стены -->
+            <rect x="100" y="255" width="480" height="185" fill="url(#gWall)" opacity="0" style="animation:fadeIn 0.6s 0.0s ease forwards"/>
+            <line x1="100" y1="440" x2="100" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.1s ease forwards"/>
+            <line x1="580" y1="440" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="187" stroke-dashoffset="187" style="animation:draw 0.5s 0.2s ease forwards"/>
+            <line x1="100" y1="255" x2="580" y2="255" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" stroke-dasharray="482" stroke-dashoffset="482" style="animation:draw 0.5s 0.3s ease forwards"/>
+            <!-- Крыша -->
+            <polygon points="340,72 60,255 620,255" fill="url(#gRoof)" opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards"/>
+            <line x1="60"  y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2.8" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.9s 0.4s ease forwards"/>
+            <line x1="620" y1="255" x2="340" y2="72" stroke="#f0c040" stroke-width="2.8" filter="url(#fg)" stroke-dasharray="305" stroke-dashoffset="305" style="animation:draw 0.9s 0.5s ease forwards"/>
+            <line x1="60"  y1="255" x2="100" y2="255" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.3s 0.9s ease forwards"/>
+            <line x1="620" y1="255" x2="580" y2="255" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)" stroke-dasharray="42" stroke-dashoffset="42" style="animation:draw 0.3s 1.0s ease forwards"/>
+            <!-- Мансарда -->
+            <g opacity="0" style="animation:fadeIn 0.5s 0.3s ease forwards">
+                <rect x="278" y="152" width="124" height="70" fill="rgba(240,192,64,0.07)" stroke="#f0c040" stroke-width="1.6" filter="url(#fg)"/>
+                <line x1="340" y1="152" x2="340" y2="222" stroke="#f0c040" stroke-width="0.9" opacity="0.5"/>
+                <line x1="278" y1="187" x2="402" y2="187" stroke="#f0c040" stroke-width="0.9" opacity="0.5"/>
+                <line x1="286" y1="160" x2="298" y2="174" stroke="#ffe080" stroke-width="0.9" opacity="0.3"/>
+            </g>
+            <!-- Труба -->
+            <g opacity="0" style="animation:fadeIn 0.4s 0.4s ease forwards">
+                <rect x="400" y="78" width="36" height="58" fill="rgba(8,12,20,0.6)" stroke="#f0c040" stroke-width="1.8" filter="url(#fg)"/>
+                <path d="M408 76 Q403 60 411 48 Q419 36 414 22" fill="none" stroke="#f0c040" stroke-width="1.2" opacity="0.5" stroke-dasharray="5,5"/>
+                <path d="M422 76 Q417 58 425 44 Q433 30 427 16" fill="none" stroke="#f0c040" stroke-width="1" opacity="0.35" stroke-dasharray="5,5"/>
+            </g>
+            <!-- Окна + дверь -->
+            
+            <!-- Два окна -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.1s ease forwards">
+                <rect x="140" y="294" width="98" height="76"
+                      fill="rgba(0,180,255,0.07)" stroke="#00b4ff" stroke-width="1.8" filter="url(#fn)"/>
+                <line x1="189" y1="294" x2="189" y2="370" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="140" y1="332" x2="238" y2="332" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="130" y1="371" x2="248" y2="371" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" opacity="0.5"/>
+                <line x1="148" y1="302" x2="160" y2="314" stroke="#a8e8ff" stroke-width="0.8" opacity="0.3"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.6s 0.2s ease forwards">
+                <rect x="448" y="294" width="98" height="76"
+                      fill="rgba(0,180,255,0.07)" stroke="#00b4ff" stroke-width="1.8" filter="url(#fn)"/>
+                <line x1="497" y1="294" x2="497" y2="370" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="448" y1="332" x2="546" y2="332" stroke="#00b4ff" stroke-width="0.9" opacity="0.5"/>
+                <line x1="438" y1="371" x2="556" y2="371" stroke="#00b4ff" stroke-width="2" filter="url(#fn)" opacity="0.5"/>
+                <line x1="456" y1="302" x2="468" y2="314" stroke="#a8e8ff" stroke-width="0.8" opacity="0.3"/>
+            </g>
+            <!-- Дверь -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.3s ease forwards">
+                <rect x="296" y="348" width="90" height="92"
+                      fill="rgba(0,180,255,0.06)" stroke="#00b4ff" stroke-width="2" filter="url(#fn)"/>
+                <path d="M296 348 Q341 316 386 348" fill="none" stroke="#00b4ff" stroke-width="1.4" filter="url(#fn)" opacity="0.7"/>
+                <circle cx="372" cy="396" r="5" fill="#00b4ff" filter="url(#fn)" opacity="0.9"/>
+                <rect x="306" y="358" width="30" height="20" fill="none" stroke="#00b4ff" stroke-width="0.7" opacity="0.3"/>
+                <rect x="346" y="358" width="30" height="20" fill="none" stroke="#00b4ff" stroke-width="0.7" opacity="0.3"/>
+            </g>
+            <!-- Балкон -->
+            <g opacity="0" style="animation:fadeIn 0.5s 0.6s ease forwards">
+                <rect x="240" y="254" width="200" height="8" fill="rgba(240,192,64,0.1)" stroke="#f0c040" stroke-width="1.5" filter="url(#fg)" opacity="0.7"/>
+                <line x1="252" y1="262" x2="252" y2="295" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.5"/>
+                <line x1="300" y1="262" x2="300" y2="295" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.5"/>
+                <line x1="350" y1="262" x2="350" y2="295" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.5"/>
+                <line x1="400" y1="262" x2="400" y2="295" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.5"/>
+                <line x1="440" y1="262" x2="440" y2="295" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.5"/>
+                <line x1="240" y1="295" x2="440" y2="295" stroke="#f0c040" stroke-width="1.2" filter="url(#fg)" opacity="0.55"/>
+            </g>
+            <!-- Цоколь + пилястры -->
+            <g opacity="0" style="animation:fadeIn 0.5s 0.7s ease forwards">
+                <rect x="90" y="430" width="500" height="12" fill="rgba(240,192,64,0.08)" stroke="#f0c040" stroke-width="1" filter="url(#fg)" opacity="0.6"/>
+                <rect x="100" y="255" width="20" height="185" fill="rgba(0,180,255,0.03)" stroke="#00b4ff" stroke-width="0.7" opacity="0.35"/>
+                <rect x="560" y="255" width="20" height="185" fill="rgba(0,180,255,0.03)" stroke="#00b4ff" stroke-width="0.7" opacity="0.35"/>
+            </g>
+            <!-- Забор -->
+            <g opacity="0" style="animation:fadeIn 0.6s 0.9s ease forwards" stroke="#00b4ff" stroke-width="1.3" filter="url(#fn)" opacity="0.4">
+                <line x1="20" y1="396" x2="100" y2="396"/>
+                <line x1="20" y1="424" x2="100" y2="424"/>
+                <line x1="20" y1="380" x2="20" y2="440"/>
+                <line x1="40" y1="380" x2="40" y2="440"/>
+                <line x1="60" y1="380" x2="60" y2="440"/>
+                <line x1="80" y1="380" x2="80" y2="440"/>
+                <line x1="580" y1="396" x2="660" y2="396"/>
+                <line x1="580" y1="424" x2="660" y2="424"/>
+                <line x1="600" y1="380" x2="600" y2="440"/>
+                <line x1="620" y1="380" x2="620" y2="440"/>
+                <line x1="640" y1="380" x2="640" y2="440"/>
+                <line x1="660" y1="380" x2="660" y2="440"/>
+            </g>
+            <!-- Деревья -->
+            <g opacity="0" style="animation:fadeIn 0.6s 1.0s ease forwards" filter="url(#fg)">
+                <line x1="62" y1="378" x2="62" y2="440" stroke="#f0c040" stroke-width="2" opacity="0.5"/>
+                <circle cx="62" cy="355" r="23" fill="rgba(240,192,64,0.05)" stroke="#f0c040" stroke-width="1.2" opacity="0.6"/>
+                <circle cx="62" cy="355" r="14" fill="rgba(240,192,64,0.06)" stroke="#f0c040" stroke-width="0.8" opacity="0.5"/>
+                <circle cx="62" cy="355" r="7"  fill="rgba(240,192,64,0.08)" stroke="#f0c040" stroke-width="0.6" opacity="0.4"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.6s 1.1s ease forwards" filter="url(#fg)">
+                <line x1="618" y1="378" x2="618" y2="440" stroke="#f0c040" stroke-width="2" opacity="0.5"/>
+                <circle cx="618" cy="355" r="23" fill="rgba(240,192,64,0.05)" stroke="#f0c040" stroke-width="1.2" opacity="0.6"/>
+                <circle cx="618" cy="355" r="14" fill="rgba(240,192,64,0.06)" stroke="#f0c040" stroke-width="0.8" opacity="0.5"/>
+                <circle cx="618" cy="355" r="7"  fill="rgba(240,192,64,0.08)" stroke="#f0c040" stroke-width="0.6" opacity="0.4"/>
+            </g>
+            <!-- Дорожка -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.2s ease forwards">
+                <line x1="296" y1="470" x2="296" y2="560" stroke="#00b4ff" stroke-width="1" opacity="0.35"/>
+                <line x1="386" y1="470" x2="386" y2="560" stroke="#00b4ff" stroke-width="1" opacity="0.35"/>
+                <line x1="296" y1="490" x2="386" y2="490" stroke="#00b4ff" stroke-width="0.7" opacity="0.22"/>
+                <line x1="296" y1="510" x2="386" y2="510" stroke="#00b4ff" stroke-width="0.7" opacity="0.22"/>
+                <line x1="296" y1="530" x2="386" y2="530" stroke="#00b4ff" stroke-width="0.7" opacity="0.22"/>
+                <line x1="341" y1="470" x2="341" y2="560" stroke="#00b4ff" stroke-width="0.7" opacity="0.22"/>
+            </g>
+            <!-- Ступени -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.3s ease forwards">
+                <rect x="276" y="440" width="130" height="10" fill="rgba(0,180,255,0.07)" stroke="#00b4ff" stroke-width="1.3" opacity="0.65"/>
+                <rect x="264" y="450" width="154" height="8"  fill="rgba(0,180,255,0.05)" stroke="#00b4ff" stroke-width="1.1" opacity="0.5"/>
+                <rect x="252" y="458" width="178" height="8"  fill="rgba(0,180,255,0.04)" stroke="#00b4ff" stroke-width="1"   opacity="0.4"/>
+            </g>
+            <!-- Размерные линии -->
+            <g opacity="0" style="animation:fadeIn 0.5s 1.8s ease forwards" stroke="#00b4ff" stroke-width="0.8" opacity="0.4">
+                <line x1="100" y1="510" x2="580" y2="510"/>
+                <line x1="100" y1="504" x2="100" y2="516"/>
+                <line x1="580" y1="504" x2="580" y2="516"/>
+            </g>
+            <g opacity="0" style="animation:fadeIn 0.4s 2.0s ease forwards" font-family="DM Sans, sans-serif">
+                <text x="340" y="528" text-anchor="middle" fill="#00b4ff" font-size="10" opacity="0.5" filter="url(#ft)" letter-spacing="1.5">15 000 мм</text>
+            </g>
+            <!-- Пульсирующие точки -->
+            <circle cx="340" cy="72" r="3.5" fill="#f0c040" filter="url(#fg)" opacity="0" style="animation:fadeIn 0.4s 1.5s ease forwards, nodePulse 2.8s 2.0s infinite"/>
+            <circle cx="60" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.6s ease forwards, nodePulse 2.8s 2.1s infinite"/>
+            <circle cx="620" cy="255" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.7s ease forwards, nodePulse 2.8s 2.2s infinite"/>
+            <circle cx="100" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.8s ease forwards, nodePulse 2.8s 2.3s infinite"/>
+            <circle cx="580" cy="440" r="3.5" fill="#00b4ff" filter="url(#fn)" opacity="0" style="animation:fadeIn 0.4s 1.9s ease forwards, nodePulse 2.8s 2.4s infinite"/>
+            <!-- Плашка -->
+            <g opacity="0" style="animation:fadeIn 0.5s 2.5s ease forwards">
+                <rect x="452" y="540" width="196" height="28" rx="4"
+                      fill="rgba(4,10,22,0.75)" stroke="rgba(0,180,255,0.2)" stroke-width="0.8"/>
+                <text x="550" y="558" text-anchor="middle" fill="#00b4ff" font-size="9"
+                      font-family="DM Sans, sans-serif" letter-spacing="2" opacity="0.65" filter="url(#ft)">
+                    ДОМА-ЦЕНЫ.РФ
+                </text>
+            </g>
+            </svg>
+        </div>
+
+            <!-- Стрелки -->
+            <div class="bp-arrow bp-arrow-prev" id="bp-prev" title="Назад">‹</div>
+            <div class="bp-arrow bp-arrow-next" id="bp-next" title="Вперёд">›</div>
+
+            <!-- Точки навигации -->
+            <div class="bp-nav" id="bp-nav">
+        <div class="bp-dot  active" data-idx="0"></div>
+        <div class="bp-dot" data-idx="1"></div>
+        <div class="bp-dot" data-idx="2"></div>
+        <div class="bp-dot" data-idx="3"></div>
+        <div class="bp-dot" data-idx="4"></div>
+        <div class="bp-dot" data-idx="5"></div>
+        <div class="bp-dot" data-idx="6"></div>
+        <div class="bp-dot" data-idx="7"></div>
+        <div class="bp-dot" data-idx="8"></div>
+        <div class="bp-dot" data-idx="9"></div>
+            </div>
+
+        </div>
+        <!-- END SVG carousel -->
+
+        <span class="hero-vertical-label">MATRIX CORE · BETA · 2026</span>
+    </div>
+    <!-- END .hero-3d -->
+
+    <!-- ══ ЛЕВЫЙ КОНТЕНТ ══ -->
+    <div class="hero-content">
+        <div class="hero-badge">
+            <div class="badge-line"></div>
+            <span class="badge-text">Платформа</span>
+            <span class="live-dot"></span>
+            <span class="badge-text">Запускаемся!</span>
+        </div>
+
+        <h1 class="hero-title">
+            Всё о строительстве<br>
+            загородной <em>недвижимости</em>
+        </h1>
+
+        <div class="hero-roles">
+            <span class="hero-role">👤 Заказчик</span>
+            <span class="hero-role">👷 Подрядчик</span>
+            <span class="hero-role">🏭 Производитель</span>
+            <span class="hero-role">🏡 Продавец</span>
+            <span class="hero-role">🤝 Риэлтор</span>
+        </div>
+
+        <p class="hero-sub">
+            Одно окно для всех участников рынка.<br>
+            Общаются напрямую, без посредников.<br>
+            <strong style="color:var(--neon);font-weight:600">Нейросеть анализирует</strong>
+            и предлагает лучших исполнителей.
+        </p>
+
+        <div class="h-btn-group">
+            <a href="https://офис-онлайн.рф/register" class="btn-hp">Зарегистрироваться</a>
+            <a href="/catalog.html" class="btn-hs">Каталог услуг</a>
+        </div>
+    </div>
+
+    <!-- скролл-индикатор -->
+    <div class="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span class="scroll-text">Прокрутите</span>
+    </div>
+
+</section>
+<!-- END hero-section -->
+
+<!-- Three.js floating house -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+    var c=document.getElementById('scene-canvas');
+    if(!c||!window.THREE)return;
+    var R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+    R.setPixelRatio(Math.min(devicePixelRatio,2));
+    R.setClearColor(0,0);
+    var S=new THREE.Scene();
+    var CAM=new THREE.PerspectiveCamera(45,1,0.1,100);
+    CAM.position.set(0,2,10); CAM.lookAt(0,0,0);
+    function rsz(){var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();}
+    rsz(); window.addEventListener('resize',rsz);
+    S.add(new THREE.AmbientLight(0xfff8e7,0.38));
+    var pl1=new THREE.PointLight(0xc9a84c,2,20); pl1.position.set(5,5,5); S.add(pl1);
+    var pl2=new THREE.PointLight(0x00b4ff,0.8,20); pl2.position.set(-5,-2,3); S.add(pl2);
+    var gM=new THREE.MeshStandardMaterial({color:0xc9a84c,metalness:.9,roughness:.15});
+    var dM=new THREE.MeshStandardMaterial({color:0x0d1525,metalness:.3,roughness:.8});
+    var wM=new THREE.MeshBasicMaterial({color:0x00b4ff,wireframe:true,transparent:true,opacity:.12});
+    var winM=new THREE.MeshStandardMaterial({color:0x00b4ff,metalness:.8,roughness:.1,transparent:true,opacity:.72});
+    var H=new THREE.Group();
+    var wg=new THREE.BoxGeometry(3,2,2.5);
+    H.add(new THREE.Mesh(wg,dM)); H.add(new THREE.Mesh(wg,wM));
+    var rf=new THREE.Mesh(new THREE.ConeGeometry(2.4,1.4,4,1),gM);
+    rf.position.y=1.7; rf.rotation.y=Math.PI/4; H.add(rf);
+    var dr=new THREE.Mesh(new THREE.BoxGeometry(.55,.9,.05),gM);
+    dr.position.set(0,-.55,1.28); H.add(dr);
+    [-0.9,0.9].forEach(function(x){var w=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.05),winM);w.position.set(x,.1,1.28);H.add(w);});
+    var fn=new THREE.Mesh(new THREE.BoxGeometry(3.4,.2,2.9),new THREE.MeshStandardMaterial({color:0x151e2e,metalness:.2,roughness:.9}));
+    fn.position.y=-1.1; H.add(fn);
+    H.position.set(0,-.3,0); S.add(H);
+    var pc=80,pp=new Float32Array(pc*3);
+    for(var i=0;i<pc;i++){pp[i*3]=(Math.random()-.5)*14;pp[i*3+1]=(Math.random()-.5)*10;pp[i*3+2]=(Math.random()-.5)*10;}
+    var pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+    var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xc9a84c,size:.05,transparent:true,opacity:.5}));
+    S.add(pts);
+    var gr=new THREE.GridHelper(20,20,0x00b4ff,0x0d1830); gr.position.y=-1.2; gr.material.transparent=true; gr.material.opacity=.18; S.add(gr);
+    var r1=new THREE.Mesh(new THREE.TorusGeometry(3.2,.012,6,120),new THREE.MeshBasicMaterial({color:0xc9a84c,transparent:true,opacity:.22}));
+    r1.rotation.x=Math.PI/2.5; S.add(r1);
+    var r2=new THREE.Mesh(new THREE.TorusGeometry(2.4,.008,6,100),new THREE.MeshBasicMaterial({color:0x00b4ff,transparent:true,opacity:.15}));
+    r2.rotation.x=Math.PI/1.8; r2.rotation.z=.4; S.add(r2);
+    var mx=0,my=0;
+    document.addEventListener('mousemove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
+    var t=0;
+    (function loop(){requestAnimationFrame(loop);t+=.008;
+    H.rotation.y=t*.3+mx*.3; H.rotation.x=Math.sin(t*.4)*.08-my*.1;
+    H.position.y=-.3+Math.sin(t*.6)*.12;
+    r1.rotation.y=t*.6; r2.rotation.y=-t*.4;
+    pts.rotation.y=t*.05; pts.rotation.x=t*.02;
+    pl1.position.x=Math.sin(t*.7)*5; pl1.position.z=Math.cos(t*.7)*5;
+    R.render(S,CAM);})();
+})();
+</script>
+
+<script>
+
+/* ══════════════════════════════════════════════════════
+   SVG-КАРУСЕЛЬ: 10 этапов строительства
+   Автопрокрутка 5 сек, пауза при hover, прогресс-бар
+══════════════════════════════════════════════════════ */
+(function(){
+    var STAGES = [
+        "Геодезия и разметка",
+        "Земляные работы",
+        "Фундамент",
+        "Возведение стен",
+        "Перекрытия и кровля",
+        "Кровельное покрытие",
+        "Окна, двери, монтаж",
+        "Инженерные системы",
+        "Черновая и чистовая отделка",
+        "Дом под ключ"
+    ];
+
+    var slides   = document.querySelectorAll('.bp-slide');
+    var dots     = document.querySelectorAll('.bp-dot');
+    var numEl    = document.getElementById('bp-stage-num');
+    var titleEl  = document.getElementById('bp-stage-title');
+    var progressEl = document.getElementById('bp-progress');
+    var prevBtn  = document.getElementById('bp-prev');
+    var nextBtn  = document.getElementById('bp-next');
+    var carousel = document.getElementById('bp-carousel');
+
+    if (!slides.length) return;
+
+    var cur = 0;
+    var total = slides.length;
+    var INTERVAL = 5200;
+    var timer = null;
+    var progressTimer = null;
+    var paused = false;
+    var progressStart = null;
+
+    function goTo(next, resetAnim) {
+        if (next === cur && !resetAnim) return;
+        slides[cur].classList.remove('active');
+        dots[cur].classList.remove('active');
+        cur = (next + total) % total;
+        slides[cur].classList.add('active');
+        dots[cur].classList.add('active');
+
+        // Перезапустить CSS-анимации внутри SVG
+        var svg = slides[cur].querySelector('svg');
+        if (svg) {
+            var clone = svg.cloneNode(true);
+            slides[cur].replaceChild(clone, svg);
+        }
+
+        // Обновить подпись
+        numEl.textContent   = 'ЭТАП ' + String(cur + 1).padStart(2, '0') + ' / 10';
+        titleEl.textContent = STAGES[cur];
+
+        // Сброс прогресса
+        startProgress();
+    }
+
+    function startProgress() {
+        clearInterval(progressTimer);
+        progressStart = Date.now();
+        progressEl.style.transition = 'none';
+        progressEl.style.width = '0%';
+        requestAnimationFrame(function(){
+            requestAnimationFrame(function(){
+                progressEl.style.transition = 'width ' + INTERVAL + 'ms linear';
+                progressEl.style.width = '100%';
+            });
+        });
+    }
+
+    function startAuto() {
+        clearInterval(timer);
+        timer = setInterval(function(){
+            if (!paused) goTo(cur + 1);
+        }, INTERVAL);
+    }
+
+    function stopAuto()  { clearInterval(timer); }
+
+    // Навигация кнопками
+    if (prevBtn) prevBtn.addEventListener('click', function(){
+        goTo(cur - 1); stopAuto(); startAuto();
+    });
+    if (nextBtn) nextBtn.addEventListener('click', function(){
+        goTo(cur + 1); stopAuto(); startAuto();
+    });
+
+    // Навигация точками
+    dots.forEach(function(dot, i){
+        dot.addEventListener('click', function(){
+            goTo(i); stopAuto(); startAuto();
+        });
+    });
+
+    // Пауза при наведении
+    if (carousel) {
+        carousel.addEventListener('mouseenter', function(){
+            paused = true;
+            progressEl.style.transition = 'none';
+        });
+        carousel.addEventListener('mouseleave', function(){
+            paused = false;
+            startProgress();
+        });
+    }
+
+    // Touch-свайп
+    var touchXStart = 0;
+    if (carousel) {
+        carousel.addEventListener('touchstart', function(e){
+            touchXStart = e.touches[0].clientX;
+        }, {passive:true});
+        carousel.addEventListener('touchend', function(e){
+            var dx = touchXStart - e.changedTouches[0].clientX;
+            if (Math.abs(dx) > 40) {
+                goTo(dx > 0 ? cur + 1 : cur - 1);
+                stopAuto(); startAuto();
+            }
+        }, {passive:true});
+    }
+
+    // Клавиатура
+    document.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowLeft')  { goTo(cur - 1); stopAuto(); startAuto(); }
+        if (e.key === 'ArrowRight') { goTo(cur + 1); stopAuto(); startAuto(); }
+    });
+
+    // Старт
+    goTo(0, true);
+    startAuto();
+})();
+
+</script>
+
+
+<main class="demo-hero">
+    <h1>Всё о строительстве<br>загородной недвижимости</h1>
+    <p>Одно окно: Заказчик, Подрядчик, Производитель, Продавец, Агент-риэлтор.<br>
+       Общаются напрямую. Нейросеть анализирует и предлагает лучших исполнителей.</p>
+    <div class="demo-badges">
+        <span class="demo-badge">👤 Заказчик</span>
+        <span class="demo-badge">👷 Подрядчик</span>
+        <span class="demo-badge">🏭 Производитель</span>
+        <span class="demo-badge">🏡 Продавец</span>
+        <span class="demo-badge">🤝 Риэлтор</span>
+        <span class="demo-badge">🤖 Нейросеть</span>
+    </div>
+    <p class="demo-note">Шапка v2.0 — Deep Sky Theme · http://127.0.0.1:8001</p>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     БЛОК 16: JAVASCRIPT — ВСЯ ЛОГИКА ШАПКИ
+     16.1  Карусель логотипов (11 слайдов, 3500 мс)
+     16.2  Клик на логотип → главная
+     16.3  Бургер — открыть / закрыть мобильное меню
+     16.4  Закрыть по клику вне / на пункт меню
+     16.5  Кнопка «Поиск» → открыть search-overlay + фокус на input
+     16.6  Закрыть поиск (кнопка / Escape / клик вне)
+     16.7  Enter в поиске → /search.html?q=...
+     16.8  Голосовой поиск (Web Speech API)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+    'use strict';
+
+    /* 16.1 Карусель (navigation.json → header.logo.slides) */
+    const slides = document.querySelectorAll('.logo-slide');
+    let cur = 0;
+    if (slides.length > 1) {
+        setInterval(() => {
+            slides[cur].classList.remove('active');
+            cur = (cur + 1) % slides.length;
+            slides[cur].classList.add('active');
+        }, 3500);
+    }
+
+    /* 16.2 Клик на логотип → главная */
+    const logoEl = document.getElementById('logoCarousel');
+    if (logoEl) logoEl.addEventListener('click', () => window.location.href = '/');
+
+    /* 16.3 & 16.4 Бургер + мобильное меню */
+    const burger = document.getElementById('burger');
+    const mmenu  = document.getElementById('mobileMenu');
+
+    function toggleMobile(state) {
+        const open = state === undefined ? !mmenu.classList.contains('open') : state;
+        mmenu.classList.toggle('open', open);
+        burger.classList.toggle('is-open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    if (burger && mmenu) {
+        burger.addEventListener('click', () => toggleMobile());
+        document.addEventListener('click', e => {
+            if (mmenu.classList.contains('open') &&
+                !mmenu.contains(e.target) && !burger.contains(e.target)) {
+                toggleMobile(false);
+            }
+        });
+        document.querySelectorAll('.mobile-toggle').forEach(l =>
+            l.addEventListener('click', () => toggleMobile(false)));
+    }
+
+    /* 16.5 & 16.6 Поиск-оверлей */
+    const btnSearch     = document.getElementById('btn-search');
+    const searchOverlay = document.getElementById('searchOverlay');
+    const headerSearch  = document.getElementById('headerSearch');
+    const searchClose   = document.getElementById('searchClose');
+
+    function openSearch() {
+        searchOverlay.classList.add('open');
+        btnSearch && btnSearch.setAttribute('aria-expanded', 'true');
+        setTimeout(() => headerSearch && headerSearch.focus(), 60);
+    }
+
+    function closeSearch() {
+        searchOverlay.classList.remove('open');
+        btnSearch && btnSearch.setAttribute('aria-expanded', 'false');
+    }
+
+    if (btnSearch) btnSearch.addEventListener('click', openSearch);
+    if (searchClose) searchClose.addEventListener('click', closeSearch);
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
+
+    document.addEventListener('click', e => {
+        if (searchOverlay && searchOverlay.classList.contains('open') &&
+            !searchOverlay.contains(e.target) && e.target !== btnSearch) {
+            closeSearch();
+        }
+    });
+
+    /* 16.7 Enter → поиск */
+    document.querySelectorAll('.search-input').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && inp.value.trim()) {
+                e.preventDefault();
+                window.location.href = '/search.html?q=' + encodeURIComponent(inp.value.trim());
+            }
+        });
+    });
+
+    /* 16.8 Голосовой поиск */
+    document.querySelectorAll('.search-voice').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return alert('Голосовой поиск не поддерживается вашим браузером');
+            const r = new SR(); r.lang = 'ru-RU'; r.start();
+            r.onresult = e => {
+                const inp = btn.closest('.search-wrapper')?.querySelector('.search-input');
+                if (inp) inp.value = e.results[0][0].transcript;
+            };
+        });
+    });
+
+})();
+</script>
+</body>
+</html>

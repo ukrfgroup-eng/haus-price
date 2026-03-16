@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дома-Цены.РФ · Кинозал</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#c9a84c;--gold-l:#f2d060;--gold-d:#8a6f2e;--gold-g:rgba(201,168,76,.22);
+  --neon:#00b4ff;--neon-g:rgba(0,180,255,.25);
+  --black:#04040a;--dark:#090810;--surf:#0f0e18;--surf2:#181724;
+  --text:#f0eee8;--text-m:#9e9a90;--text-d:#3e3c38;
+  --red:#ef4444;--green:#22c55e;
+  --serif:'Cormorant Garamond',serif;--sans:'DM Sans',sans-serif;
+  --slide-dur:6000;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--black)}
+body{font-family:var(--sans);color:var(--text);cursor:none}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor{position:fixed;z-index:9999;pointer-events:none;top:0;left:0;will-change:transform}
+.cursor-ring{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(201,168,76,.6);transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s,opacity .2s;opacity:.7}
+.cursor-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%);margin-top:-21px;margin-left:15px;position:absolute}
+body:has(.ctrl-btn:hover) .cursor-ring{width:56px;height:56px;border-color:var(--gold);opacity:1}
+
+/* ─── GRAIN OVERLAY ─── */
+body::after{content:'';position:fixed;inset:0;z-index:8888;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  opacity:.55;mix-blend-mode:overlay}
+
+/* ─── CINEMA FRAME ─── */
+.cinema{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% 50%,#0d0c1a 0%,var(--black) 100%)}
+
+/* Ceiling lights */
+.ceil-lights{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent 0%,rgba(201,168,76,.08) 15%,rgba(201,168,76,.25) 35%,rgba(201,168,76,.4) 50%,rgba(201,168,76,.25) 65%,rgba(201,168,76,.08) 85%,transparent 100%);box-shadow:0 0 60px 6px rgba(201,168,76,.12)}
+
+/* Floor */
+.floor{position:absolute;bottom:0;left:0;right:0;height:60px;
+  background:linear-gradient(180deg,transparent 0%,rgba(201,168,76,.04) 100%)}
+
+/* Side curtains */
+.curtain{position:absolute;top:0;bottom:0;width:6%;background:linear-gradient(90deg,rgba(60,20,5,.95) 0%,rgba(40,12,2,.7) 60%,transparent 100%)}
+.curtain.left{left:0;background:linear-gradient(90deg,rgba(40,14,4,.95) 0%,rgba(60,20,5,.5) 70%,transparent 100%)}
+.curtain.right{right:0;background:linear-gradient(270deg,rgba(40,14,4,.95) 0%,rgba(60,20,5,.5) 70%,transparent 100%)}
+.curtain::before{content:'';position:absolute;top:0;bottom:0;width:8px;
+  background:repeating-linear-gradient(180deg,rgba(120,40,10,.6) 0px,rgba(80,25,5,.4) 8px,rgba(120,40,10,.6) 16px)}
+.curtain.left::before{right:0}
+.curtain.right::before{left:0}
+
+/* ─── SCREEN FRAME ─── */
+.screen-frame{
+  position:relative;
+  width:92vw;max-width:1480px;
+  aspect-ratio:16/9;
+  border-radius:4px;
+  box-shadow:
+    0 0 0 2px rgba(201,168,76,.15),
+    0 0 0 6px rgba(0,0,0,.95),
+    0 0 0 8px rgba(201,168,76,.08),
+    0 40px 120px rgba(0,0,0,.9),
+    0 0 200px rgba(201,168,76,.06);
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+/* Reflective vignette on screen */
+.screen-frame::before{
+  content:'';position:absolute;inset:0;z-index:200;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 0%,rgba(255,255,255,.04) 0%,transparent 70%),
+    radial-gradient(ellipse 100% 40% at 50% 100%,rgba(0,0,0,.5) 0%,transparent 70%),
+    radial-gradient(ellipse 30% 100% at 0% 50%,rgba(0,0,0,.3) 0%,transparent 70%),
+    radial-gradient(ellipse 30% 100% at 100% 50%,rgba(0,0,0,.3) 0%,transparent 70%);
+}
+
+/* ─── SLIDES CONTAINER ─── */
+.slides{position:absolute;inset:0;overflow:hidden}
+
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transform:scale(1.04);
+  transition:opacity .9s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:auto;transform:scale(1)}
+.slide.exit{opacity:0;transform:scale(.97);transition-duration:.55s}
+
+/* ─── SLIDE BG ─── */
+.slide-bg{position:absolute;inset:0;z-index:0}
+
+/* slide-specific palettes */
+.s0 .slide-bg{background:radial-gradient(ellipse 80% 70% at 60% 40%,#1a0f2e 0%,#0a0810 60%,#04040a 100%)}
+.s1 .slide-bg{background:radial-gradient(ellipse 90% 70% at 30% 50%,#0d1e0a 0%,#060e04 50%,#04040a 100%)}
+.s2 .slide-bg{background:radial-gradient(ellipse 80% 80% at 70% 30%,#1a1205 0%,#0c0904 50%,#04040a 100%)}
+.s3 .slide-bg{background:radial-gradient(ellipse 100% 60% at 50% 80%,#071424 0%,#04080e 60%,#04040a 100%)}
+.s4 .slide-bg{background:radial-gradient(ellipse 70% 90% at 20% 50%,#1e0808 0%,#0e0404 55%,#04040a 100%)}
+.s5 .slide-bg{background:radial-gradient(ellipse 90% 70% at 80% 60%,#0d1520 0%,#060c14 55%,#04040a 100%)}
+.s6 .slide-bg{background:radial-gradient(ellipse 80% 70% at 40% 30%,#0f1a0a 0%,#070e05 55%,#04040a 100%)}
+.s7 .slide-bg{background:radial-gradient(ellipse 70% 80% at 70% 60%,#1a100a 0%,#0c0705 55%,#04040a 100%)}
+.s8 .slide-bg{background:radial-gradient(ellipse 80% 60% at 50% 30%,#0a0f1e 0%,#050810 55%,#04040a 100%)}
+.s9 .slide-bg{background:radial-gradient(ellipse 90% 70% at 30% 70%,#1a1408 0%,#0e0c04 55%,#04040a 100%)}
+.s10 .slide-bg{background:radial-gradient(ellipse 80% 70% at 60% 40%,#0a181a 0%,#050c0e 55%,#04040a 100%)}
+.s11 .slide-bg{background:radial-gradient(ellipse 80% 70% at 50% 50%,#18080a 0%,#0c0406 55%,#04040a 100%)}
+.s12 .slide-bg{background:radial-gradient(ellipse 80% 70% at 60% 50%,#080f1a 0%,#040810 55%,#04040a 100%)}
+.s13 .slide-bg{background:radial-gradient(ellipse 100% 80% at 50% 90%,#0d1a0d 0%,#050e05 55%,#04040a 100%)}
+.s14 .slide-bg{background:radial-gradient(ellipse 80% 70% at 50% 40%,#1a1005 0%,#0e0903 55%,#04040a 100%)}
+
+/* ─── SLIDE LAYOUT ─── */
+.slide-inner{
+  position:relative;z-index:10;
+  width:100%;height:100%;
+  display:grid;
+  align-items:center;
+  padding:5% 7%;
+}
+
+/* Layout variants */
+.layout-hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+.layout-left{grid-template-columns:1.2fr 0.8fr;gap:6%}
+.layout-right{grid-template-columns:0.8fr 1.2fr;gap:6%}
+.layout-center{grid-template-columns:1fr;text-align:center}
+.layout-split{grid-template-columns:1fr 1fr;gap:5%}
+.layout-wide{grid-template-columns:1fr;text-align:center}
+
+/* ─── TYPOGRAPHY ─── */
+.slide-label{
+  font-size:clamp(.55rem,.7vw,.75rem);font-weight:700;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);opacity:.7;
+  margin-bottom:clamp(8px,1.2vw,18px);
+  display:flex;align-items:center;gap:10px;
+}
+.slide-label::before{content:'';display:inline-block;width:32px;height:1px;background:var(--gold);opacity:.5}
+
+.slide-h1{
+  font-family:var(--serif);font-size:clamp(2.2rem,5.5vw,6rem);
+  font-weight:300;line-height:1.02;letter-spacing:-.01em;
+  color:#fff;margin-bottom:clamp(8px,1.5vw,20px);
+}
+.slide-h1 em{font-style:italic;color:var(--gold)}
+.slide-h1 strong{font-weight:700;color:#fff}
+
+.slide-h2{
+  font-family:var(--serif);font-size:clamp(1.6rem,3.8vw,4.2rem);
+  font-weight:300;line-height:1.08;color:#fff;margin-bottom:clamp(8px,1.2vw,16px);
+}
+.slide-h2 em{font-style:italic;color:var(--gold)}
+
+.slide-sub{
+  font-size:clamp(.75rem,1.15vw,1.1rem);font-weight:300;color:var(--text-m);
+  line-height:1.72;max-width:56ch;margin-bottom:clamp(14px,2vw,28px);
+}
+
+.slide-kicker{
+  font-size:clamp(1.4rem,3vw,3.2rem);font-family:var(--serif);
+  font-weight:600;color:var(--gold);letter-spacing:.02em;
+  line-height:1;margin-bottom:clamp(6px,1vw,14px);
+}
+
+/* ─── FEATURE CARDS ─── */
+.feat-grid{display:grid;gap:clamp(6px,1vw,14px)}
+.feat-grid-2{grid-template-columns:1fr 1fr}
+.feat-grid-3{grid-template-columns:1fr 1fr 1fr}
+
+.feat{
+  background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.15);
+  border-radius:12px;padding:clamp(10px,1.4vw,22px);
+  transition:background .25s,border-color .25s;
+  position:relative;overflow:hidden;
+}
+.feat::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);transform-origin:center;transition:transform .4s}
+.slide.active .feat{animation:featIn .6s both}
+.slide.active .feat:nth-child(2){animation-delay:.1s}
+.slide.active .feat:nth-child(3){animation-delay:.2s}
+.slide.active .feat:nth-child(4){animation-delay:.3s}
+.slide.active .feat:nth-child(5){animation-delay:.4s}
+.slide.active .feat:nth-child(6){animation-delay:.5s}
+@keyframes featIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.feat:hover::before{transform:scaleX(1)}
+
+.feat-ico{font-size:clamp(1.4rem,2.2vw,2.4rem);margin-bottom:clamp(5px,.8vw,12px);line-height:1}
+.feat-title{font-size:clamp(.72rem,1.1vw,1.05rem);font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:.02em}
+.feat-desc{font-size:clamp(.62rem,.9vw,.88rem);color:var(--text-m);font-weight:300;line-height:1.55}
+
+/* ─── STAT ROW ─── */
+.stats{display:flex;gap:clamp(16px,3vw,48px);margin-bottom:clamp(12px,2vw,28px)}
+.stat{display:flex;flex-direction:column;align-items:flex-start}
+.stat-n{font-family:var(--serif);font-size:clamp(1.8rem,3.8vw,4.4rem);font-weight:600;color:var(--gold);line-height:1}
+.stat-l{font-size:clamp(.58rem,.85vw,.82rem);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--text-m);margin-top:4px}
+
+/* ─── BIG ICON VISUAL ─── */
+.visual-blob{
+  width:100%;aspect-ratio:1;max-width:clamp(180px,28vw,360px);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  font-size:clamp(4rem,9vw,11rem);
+  filter:drop-shadow(0 0 60px rgba(201,168,76,.22));
+  animation:blobFloat 5s ease-in-out infinite;
+}
+@keyframes blobFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.03)}}
+.visual-blob::before{
+  content:'';position:absolute;inset:-20%;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);
+  animation:blobbg 5s ease-in-out infinite;
+}
+@keyframes blobbg{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ─── ROLE CARDS (строители / заказчики) ─── */
+.role-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.18);
+  border-radius:16px;padding:clamp(14px,2.2vw,32px);
+  display:flex;flex-direction:column;gap:clamp(10px,1.5vw,20px);
+}
+.role-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.28);
+  border-radius:24px;padding:5px 14px;
+  font-size:clamp(.58rem,.82vw,.78rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+  width:fit-content;
+}
+.role-list{list-style:none;display:flex;flex-direction:column;gap:clamp(6px,.9vw,13px)}
+.role-list li{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:clamp(.68rem,1vw,.95rem);color:var(--text-m);font-weight:300;line-height:1.5;
+}
+.role-list li::before{content:'→';color:var(--gold);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ─── TECH BADGES ─── */
+.tech-grid{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,14px)}
+.tech-badge{
+  background:rgba(0,180,255,.07);border:1px solid rgba(0,180,255,.2);
+  border-radius:8px;padding:clamp(5px,.7vw,10px) clamp(10px,1.4vw,18px);
+  font-size:clamp(.64rem,.92vw,.9rem);font-weight:600;color:rgba(200,235,255,.8);
+  display:flex;align-items:center;gap:7px;letter-spacing:.04em;
+}
+.tech-badge.gold{background:rgba(201,168,76,.08);border-color:rgba(201,168,76,.25);color:rgba(240,210,120,.8)}
+.tech-badge.green{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.22);color:rgba(160,240,160,.75)}
+
+/* ─── FLOW STEPS ─── */
+.flow{display:flex;align-items:center;gap:clamp(4px,.8vw,14px);flex-wrap:wrap;justify-content:center}
+.flow-step{
+  background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.14);
+  border-radius:10px;padding:clamp(10px,1.4vw,20px);text-align:center;
+  min-width:clamp(80px,10vw,130px);
+  animation:stepIn .5s both;
+}
+.slide.active .flow-step:nth-child(odd){animation-delay:calc(var(--i,.1)*0.15s)}
+.flow-step-ico{font-size:clamp(1.2rem,2.2vw,2.8rem);margin-bottom:6px}
+.flow-step-lbl{font-size:clamp(.56rem,.8vw,.76rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-m)}
+.flow-arrow{color:var(--gold);font-size:clamp(.9rem,1.4vw,1.4rem);opacity:.5;flex-shrink:0}
+@keyframes stepIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+
+/* ─── CTA BUTTON ─── */
+.cta-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--black);
+  padding:clamp(10px,1.4vw,18px) clamp(22px,3vw,44px);
+  font-weight:800;font-size:clamp(.68rem,1vw,.95rem);letter-spacing:.16em;text-transform:uppercase;
+  border:none;cursor:none;
+  box-shadow:0 8px 40px rgba(201,168,76,.3);
+  transition:background .2s,transform .2s,box-shadow .2s;
+  border-radius:2px;
+}
+.cta-btn:hover{background:var(--gold-l);transform:translateY(-3px);box-shadow:0 14px 50px rgba(201,168,76,.42)}
+
+/* ─── SLIDE ENTER ANIMATIONS ─── */
+.anim{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}
+.slide.active .anim{opacity:1;transform:none}
+.slide.active .anim:nth-child(1){transition-delay:.08s}
+.slide.active .anim:nth-child(2){transition-delay:.2s}
+.slide.active .anim:nth-child(3){transition-delay:.32s}
+.slide.active .anim:nth-child(4){transition-delay:.44s}
+.slide.active .anim:nth-child(5){transition-delay:.56s}
+
+/* ─── PROGRESS BAR ─── */
+.progress-track{
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:rgba(255,255,255,.06);z-index:300;
+}
+.progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--neon),var(--gold));
+  transition:width .12s linear;
+  box-shadow:0 0 8px rgba(0,180,255,.4);
+}
+
+/* ─── CONTROLS ─── */
+.controls{
+  position:absolute;bottom:0;left:0;right:0;z-index:400;
+  padding:clamp(8px,1.2vw,18px) clamp(16px,2.5vw,36px);
+  display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);
+  background:linear-gradient(180deg,transparent,rgba(4,4,10,.88));
+  transform:translateY(100%);transition:transform .35s;
+}
+.cinema:hover .controls,.controls:hover{transform:none}
+
+.ctrl-btn{
+  width:clamp(32px,3.2vw,46px);height:clamp(32px,3.2vw,46px);
+  border-radius:50%;border:1px solid rgba(201,168,76,.25);
+  background:rgba(0,0,0,.45);color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(.75rem,1.1vw,1.1rem);
+  transition:all .2s;cursor:none;flex-shrink:0;
+}
+.ctrl-btn:hover{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold)}
+.ctrl-btn.active{background:var(--gold);border-color:var(--gold);color:var(--black)}
+
+.slide-counter{
+  font-size:clamp(.6rem,.85vw,.8rem);letter-spacing:.14em;color:var(--text-d);
+  font-weight:600;white-space:nowrap;
+}
+.slide-counter span{color:var(--text-m)}
+
+.ctrl-title{
+  flex:1;font-size:clamp(.65rem,.95vw,.9rem);font-weight:500;
+  color:var(--text-m);letter-spacing:.05em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.vol-slider{width:clamp(50px,6vw,100px);accent-color:var(--gold)}
+
+/* Dot nav */
+.dot-nav{display:flex;gap:5px;align-items:center}
+.dot{
+  width:clamp(4px,5px,6px);height:clamp(4px,5px,6px);border-radius:50%;
+  background:rgba(255,255,255,.2);cursor:none;transition:all .3s;flex-shrink:0;
+}
+.dot.active{width:clamp(14px,18px,22px);border-radius:3px;background:var(--gold)}
+
+/* ─── VIDEO MODE OVERLAY ─── */
+.video-overlay{
+  position:absolute;inset:0;z-index:500;
+  background:rgba(4,4,10,.97);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+}
+.video-overlay.open{opacity:1;pointer-events:all}
+.video-frame{
+  width:86%;aspect-ratio:16/9;max-height:75vh;
+  border-radius:8px;overflow:hidden;position:relative;
+  background:#000;
+  border:1px solid rgba(201,168,76,.2);
+  box-shadow:0 0 100px rgba(0,0,0,.9),0 0 0 1px rgba(201,168,76,.08);
+}
+.video-frame video{width:100%;height:100%;object-fit:cover}
+/* CSS video placeholder */
+.video-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,1.5vw,20px);
+  background:radial-gradient(ellipse 70% 60% at 50% 45%,#1a1030 0%,#06060e 100%);
+}
+.video-play-ico{
+  width:clamp(60px,7vw,100px);height:clamp(60px,7vw,100px);border-radius:50%;
+  background:var(--gold);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.4rem,2.5vw,3rem);box-shadow:0 0 60px rgba(201,168,76,.4);
+  animation:pulsePl 2s ease-in-out infinite;
+}
+@keyframes pulsePl{0%,100%{box-shadow:0 0 30px rgba(201,168,76,.3)}50%{box-shadow:0 0 70px rgba(201,168,76,.6)}}
+.video-lbl{font-family:var(--serif);font-size:clamp(1rem,2vw,2rem);color:var(--text);font-weight:300}
+.video-sublbl{font-size:clamp(.65rem,.9vw,.85rem);color:var(--text-m);letter-spacing:.14em;text-transform:uppercase}
+.video-progress-bar{width:80%;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.video-progress-fill{height:100%;background:linear-gradient(90deg,var(--neon),var(--gold));border-radius:2px;animation:vidProg 12s linear forwards}
+@keyframes vidProg{from{width:0%}to{width:100%}}
+.video-close{
+  position:absolute;top:clamp(10px,2vw,28px);right:clamp(10px,2vw,28px);
+  width:clamp(32px,3.5vw,48px);height:clamp(32px,3.5vw,48px);border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:var(--text-m);font-size:clamp(.9rem,1.2vw,1.4rem);
+  display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;
+}
+.video-close:hover{background:rgba(239,68,68,.2);border-color:var(--red);color:var(--red)}
+.video-title-bar{
+  width:86%;display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(8px,1.2vw,16px) 0;
+}
+.video-title-bar-txt{font-size:clamp(.65rem,.9vw,.85rem);color:var(--text-m);letter-spacing:.1em;text-transform:uppercase}
+.video-rec{display:flex;align-items:center;gap:6px;font-size:clamp(.58rem,.78vw,.72rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,68,68,.8)}
+.video-rec::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--red);animation:recblink 1s infinite}
+@keyframes recblink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ─── SLIDE NUM WATERMARK ─── */
+.slide-watermark{
+  position:absolute;bottom:clamp(14px,2.5vw,32px);right:clamp(18px,3vw,40px);
+  z-index:50;font-family:var(--serif);font-size:clamp(2.5rem,5vw,6.5rem);
+  font-weight:700;letter-spacing:.05em;
+  color:rgba(255,255,255,.028);pointer-events:none;line-height:1;
+  transition:color .8s;
+}
+
+/* ─── LOGO BADGE ─── */
+.logo-badge{
+  position:absolute;top:clamp(10px,1.8vw,22px);right:clamp(14px,2.5vw,30px);
+  z-index:300;display:flex;align-items:center;gap:8px;
+  font-family:var(--serif);font-size:clamp(.7rem,1.1vw,1.05rem);
+  color:rgba(201,168,76,.5);font-weight:300;letter-spacing:.06em;
+  pointer-events:none;
+}
+.logo-badge::before{content:'🏠';font-size:clamp(.9rem,1.4vw,1.3rem);filter:opacity(.4)}
+
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"><div class="cursor-ring"></div><div class="cursor-dot"></div></div>
+
+<div class="cinema" id="cinema">
+  <div class="ceil-lights"></div>
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+  <div class="floor"></div>
+
+  <!-- SCREEN -->
+  <div class="screen-frame" id="screen-frame">
+
+    <div class="logo-badge">Дома-Цены.РФ</div>
+
+    <!-- SLIDES -->
+    <div class="slides" id="slides-container">
+
+      <!-- ══ СЛАЙД 0 — ЗАСТАВКА ══ -->
+      <div class="slide s0 active" data-title="Дома-Цены.РФ · Кинозал">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-hero" style="justify-items:center;padding:0 10%">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Платформа нового поколения</div>
+            <h1 class="slide-h1 anim" style="text-align:center;font-size:clamp(3rem,7vw,8rem)">
+              Дома<em>-</em>Цены<span style="color:var(--gold)">.РФ</span>
+            </h1>
+            <p class="slide-sub anim" style="text-align:center;max-width:64ch;margin-left:auto;margin-right:auto">
+              Единая экосистема строительного рынка России. Заказчики, подрядчики, производители, материалы — в одном окне. <strong style="color:var(--text);font-weight:600">Без посредников.</strong>
+            </p>
+            <div class="stats anim" style="justify-content:center">
+              <div class="stat"><span class="stat-n">1 347</span><span class="stat-l">Подрядчиков</span></div>
+              <div class="stat"><span class="stat-n">12 000+</span><span class="stat-l">Проектов</span></div>
+              <div class="stat"><span class="stat-n">63</span><span class="stat-l">Категории</span></div>
+              <div class="stat"><span class="stat-n">0</span><span class="stat-l">Посредников</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">01</div>
+      </div>
+
+      <!-- ══ СЛАЙД 1 — ДЛЯ ЗАКАЗЧИКА ══ -->
+      <div class="slide s1" data-title="Для тех, кто хочет построить">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-left">
+          <div>
+            <div class="slide-label anim">Для заказчика</div>
+            <h2 class="slide-h2 anim">Вы хотите<br><em>построить дом</em><br>— мы всё нашли</h2>
+            <p class="slide-sub anim">Больше не нужно обзванивать десятки компаний и платить риэлторам. Платформа соединяет вас напрямую с проверенными исполнителями.</p>
+            <ul class="role-list anim">
+              <li>Найдите подрядчика за 90 секунд через ИИ-помощника Рада</li>
+              <li>Сравните цены и портфолио без звонков</li>
+              <li>Читайте реальные отзывы, а не купленные</li>
+              <li>Заключайте договор прямо на платформе</li>
+              <li>Контролируйте этапы стройки онлайн</li>
+            </ul>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">🏡</div>
+          </div>
+        </div>
+        <div class="slide-watermark">02</div>
+      </div>
+
+      <!-- ══ СЛАЙД 2 — ДЛЯ ИСПОЛНИТЕЛЯ ══ -->
+      <div class="slide s2" data-title="Для подрядчиков и мастеров">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-right">
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">👷</div>
+          </div>
+          <div>
+            <div class="slide-label anim">Для исполнителя</div>
+            <h2 class="slide-h2 anim">Без кого<br><em>нельзя построить</em><br>ни одного дома</h2>
+            <p class="slide-sub anim">Архитекторы, прорабы, каменщики, электрики, кровельщики — ваш труд в цене. Платформа открывает прямой канал к заказчикам.</p>
+            <ul class="role-list anim">
+              <li>Профиль-портфолио с рейтингом и отзывами</li>
+              <li>Входящие заявки без холодных звонков</li>
+              <li>Цифровой каталог услуг и прайс</li>
+              <li>Выход на корпоративных заказчиков</li>
+              <li>ИП, Самозанятый, Юр.лицо — быстрая регистрация</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-watermark">03</div>
+      </div>
+
+      <!-- ══ СЛАЙД 3 — БЕЗ ПОСРЕДНИКОВ ══ -->
+      <div class="slide s3" data-title="Прямой контакт — без наценок">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-hero">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Главный принцип</div>
+            <h1 class="slide-h1 anim" style="font-size:clamp(2.8rem,6.5vw,7.5rem)">Без <em>посредников</em></h1>
+            <p class="slide-sub anim" style="text-align:center;margin:0 auto clamp(16px,2.5vw,36px)">Риэлтор, агент, брокер — больше не нужны. Каждый рубль достаётся тем, кто реально работает.</p>
+            <div class="flow anim">
+              <div class="flow-step" style="--i:1"><div class="flow-step-ico">📋</div><div class="flow-step-lbl">Задача</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step" style="--i:2"><div class="flow-step-ico">🤖</div><div class="flow-step-lbl">ИИ Рада</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step" style="--i:3"><div class="flow-step-ico">👷</div><div class="flow-step-lbl">Мастер</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step" style="--i:4"><div class="flow-step-ico">🤝</div><div class="flow-step-lbl">Договор</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step" style="--i:5"><div class="flow-step-ico">🏡</div><div class="flow-step-lbl">Результат</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">04</div>
+      </div>
+
+      <!-- ══ СЛАЙД 4 — ИИ РАДА ══ -->
+      <div class="slide s4" data-title="ИИ-помощник Рада">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-left">
+          <div>
+            <div class="slide-label anim">Нейросеть</div>
+            <h2 class="slide-h2 anim"><em>Рада</em> — ваш<br>персональный<br>ИИ-навигатор</h2>
+            <p class="slide-sub anim">Искусственный интеллект MATRIX CORE анализирует вашу задачу, подбирает исполнителей по рейтингу, региону и бюджету — за 90 секунд.</p>
+            <div class="feat-grid feat-grid-2 anim">
+              <div class="feat"><div class="feat-ico">🎙</div><div class="feat-title">Голосовой запрос</div><div class="feat-desc">Опишите задачу голосом</div></div>
+              <div class="feat"><div class="feat-ico">📍</div><div class="feat-title">Геолокация</div><div class="feat-desc">Мастера рядом с вами</div></div>
+              <div class="feat"><div class="feat-ico">⭐</div><div class="feat-title">Рейтинг</div><div class="feat-desc">Только проверенные</div></div>
+              <div class="feat"><div class="feat-ico">💰</div><div class="feat-title">Сравнение цен</div><div class="feat-desc">Лучший за бюджет</div></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">🤖</div>
+          </div>
+        </div>
+        <div class="slide-watermark">05</div>
+      </div>
+
+      <!-- ══ СЛАЙД 5 — ТЕХНОЛОГИИ ══ -->
+      <div class="slide s5" data-title="Технологии строительства">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-center">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Технологии</div>
+            <h2 class="slide-h2 anim" style="text-align:center;margin-bottom:clamp(6px,1.2vw,18px)">Все технологии<br><em>строительства в каталоге</em></h2>
+            <p class="slide-sub anim" style="text-align:center;margin:0 auto clamp(14px,2vw,28px)">От классического кирпича до умных домов — найдите специалиста по любой технологии.</p>
+            <div class="tech-grid anim" style="justify-content:center">
+              <div class="tech-badge gold">🧱 Кирпичное</div>
+              <div class="tech-badge">🏗️ Монолит</div>
+              <div class="tech-badge gold">🪵 Деревянное</div>
+              <div class="tech-badge">⬜ Газобетон</div>
+              <div class="tech-badge green">♻️ Экодом</div>
+              <div class="tech-badge">🔩 Металлокаркас</div>
+              <div class="tech-badge gold">📐 SIP-панели</div>
+              <div class="tech-badge">🏛️ Сборный ж/б</div>
+              <div class="tech-badge green">🌿 Тимберфрейм</div>
+              <div class="tech-badge">⚡ Смарт-хаус</div>
+              <div class="tech-badge gold">🧊 3D-печать</div>
+              <div class="tech-badge">🌡️ Пассивный дом</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">06</div>
+      </div>
+
+      <!-- ══ СЛАЙД 6 — МАТЕРИАЛЫ ══ -->
+      <div class="slide s6" data-title="Материалы и производители">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-left">
+          <div>
+            <div class="slide-label anim">Маркетплейс</div>
+            <h2 class="slide-h2 anim">Материалы<br>напрямую от<br><em>производителя</em></h2>
+            <p class="slide-sub anim">Кирпич, бетон, утеплители, кровля, окна, двери, плитка — без оптового посредника. Цены на 15–40% ниже рынка.</p>
+            <div class="stats anim">
+              <div class="stat"><span class="stat-n">200+</span><span class="stat-l">Производителей</span></div>
+              <div class="stat"><span class="stat-n">-30%</span><span class="stat-l">К рынку</span></div>
+              <div class="stat"><span class="stat-n">48h</span><span class="stat-l">Доставка</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="feat-grid" style="grid-template-columns:1fr 1fr" class="anim">
+              <div class="feat anim"><div class="feat-ico">🧱</div><div class="feat-title">Кирпич и блоки</div><div class="feat-desc">Кирпич, газобетон, ЖБИ</div></div>
+              <div class="feat anim"><div class="feat-ico">🏠</div><div class="feat-title">Кровля</div><div class="feat-desc">Черепица, профлист</div></div>
+              <div class="feat anim"><div class="feat-ico">🪵</div><div class="feat-title">Дерево</div><div class="feat-desc">Брус, доска, ЛВЛ</div></div>
+              <div class="feat anim"><div class="feat-ico">🪟</div><div class="feat-title">Окна / Двери</div><div class="feat-desc">Стеклопакеты, профиль</div></div>
+              <div class="feat anim"><div class="feat-ico">🌡️</div><div class="feat-title">Утеплители</div><div class="feat-desc">Мин.вата, ППУ, ЭППС</div></div>
+              <div class="feat anim"><div class="feat-ico">⚡</div><div class="feat-title">Электрика</div><div class="feat-desc">Кабель, щиты, свет</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">07</div>
+      </div>
+
+      <!-- ══ СЛАЙД 7 — ПОДРЯДЧИКИ ══ -->
+      <div class="slide s7" data-title="Проверенные подрядчики">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-split">
+          <div>
+            <div class="slide-label anim">Исполнители</div>
+            <h2 class="slide-h2 anim">Подрядчики<br>с <em>рейтингом</em><br>и гарантией</h2>
+            <p class="slide-sub anim">Каждый подрядчик верифицирован. Проверены документы, лицензии, отзывы реальных заказчиков.</p>
+            <div class="stats anim">
+              <div class="stat"><span class="stat-n">4.9</span><span class="stat-l">Средний рейтинг</span></div>
+              <div class="stat"><span class="stat-n">100%</span><span class="stat-l">Верификация</span></div>
+            </div>
+          </div>
+          <div class="anim" style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1vw,14px);align-content:start">
+            <div class="feat"><div class="feat-ico">📐</div><div class="feat-title">Архитекторы</div></div>
+            <div class="feat"><div class="feat-ico">👷</div><div class="feat-title">Прорабы</div></div>
+            <div class="feat"><div class="feat-ico">🏗️</div><div class="feat-title">Строители</div></div>
+            <div class="feat"><div class="feat-ico">⚡</div><div class="feat-title">Электрики</div></div>
+            <div class="feat"><div class="feat-ico">🚿</div><div class="feat-title">Сантехники</div></div>
+            <div class="feat"><div class="feat-ico">🎨</div><div class="feat-title">Дизайнеры</div></div>
+            <div class="feat"><div class="feat-ico">🪵</div><div class="feat-title">Плотники</div></div>
+            <div class="feat"><div class="feat-ico">🏠</div><div class="feat-title">Кровельщики</div></div>
+          </div>
+        </div>
+        <div class="slide-watermark">08</div>
+      </div>
+
+      <!-- ══ СЛАЙД 8 — ПРОЕКТЫ ДОМОВ ══ -->
+      <div class="slide s8" data-title="Готовые проекты домов">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-right">
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">📐</div>
+          </div>
+          <div>
+            <div class="slide-label anim">Проектирование</div>
+            <h2 class="slide-h2 anim">12 000+<br><em>готовых проектов</em><br>домов</h2>
+            <p class="slide-sub anim">Типовые и авторские проекты. Фильтры по площади, стилю, технологии, бюджету. 3D-визуализация каждого проекта.</p>
+            <div class="tech-grid anim">
+              <div class="tech-badge gold">до 100 м²</div>
+              <div class="tech-badge gold">100–200 м²</div>
+              <div class="tech-badge gold">200–500 м²</div>
+              <div class="tech-badge">🏡 Коттедж</div>
+              <div class="tech-badge">🌊 У воды</div>
+              <div class="tech-badge green">🌿 Эко-стиль</div>
+              <div class="tech-badge">🏛️ Классика</div>
+              <div class="tech-badge">🔲 Минимализм</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">09</div>
+      </div>
+
+      <!-- ══ СЛАЙД 9 — СПЕЦТЕХНИКА ══ -->
+      <div class="slide s9" data-title="Спецтехника и аренда">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-center">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Техника</div>
+            <h2 class="slide-h2 anim" style="text-align:center"><em>Спецтехника</em><br>в один клик</h2>
+            <p class="slide-sub anim" style="text-align:center;margin:0 auto clamp(14px,2vw,28px)">Экскаваторы, краны, самосвалы, бетономешалки — аренда напрямую от собственников. Без диспетчеров.</p>
+            <div class="feat-grid feat-grid-3 anim">
+              <div class="feat"><div class="feat-ico">🚜</div><div class="feat-title">Экскаваторы</div><div class="feat-desc">JCB, Komatsu, Cat — от 2 500₽/ч</div></div>
+              <div class="feat"><div class="feat-ico">🏗️</div><div class="feat-title">Башенные краны</div><div class="feat-desc">Аренда от 18 000₽/смена</div></div>
+              <div class="feat"><div class="feat-ico">🚛</div><div class="feat-title">Самосвалы</div><div class="feat-desc">5–30 тонн, грузчики в комплекте</div></div>
+              <div class="feat"><div class="feat-ico">🔄</div><div class="feat-title">Бетономешалки</div><div class="feat-desc">Миксер, насос, вибратор</div></div>
+              <div class="feat"><div class="feat-ico">📡</div><div class="feat-title">Автовышки</div><div class="feat-desc">12–60 м подъём</div></div>
+              <div class="feat"><div class="feat-ico">🪜</div><div class="feat-title">Строй. леса</div><div class="feat-desc">Аренда, монтаж, демонтаж</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">10</div>
+      </div>
+
+      <!-- ══ СЛАЙД 10 — ПРОИЗВОДИТЕЛИ ══ -->
+      <div class="slide s10" data-title="Производители напрямую">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-left">
+          <div>
+            <div class="slide-label anim">B2B Каталог</div>
+            <h2 class="slide-h2 anim">Производители<br><em>без наценки</em><br>дистрибьюторов</h2>
+            <p class="slide-sub anim">Заводы и фабрики России напрямую на платформе. Оптовые и розничные заказы. Сертификаты и ТУ в карточке.</p>
+            <div class="feat-grid feat-grid-2 anim">
+              <div class="feat"><div class="feat-ico">🏭</div><div class="feat-title">Кирпичные заводы</div><div class="feat-desc">Прямая поставка с завода</div></div>
+              <div class="feat"><div class="feat-ico">🔩</div><div class="feat-title">Металлобазы</div><div class="feat-desc">Прокат, арматура, трубы</div></div>
+              <div class="feat"><div class="feat-ico">🪵</div><div class="feat-title">Лесопилки</div><div class="feat-desc">Сухой брус, CLT, LVL</div></div>
+              <div class="feat"><div class="feat-ico">🧪</div><div class="feat-title">Хим. заводы</div><div class="feat-desc">Краски, лаки, герметики</div></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">🏭</div>
+          </div>
+        </div>
+        <div class="slide-watermark">11</div>
+      </div>
+
+      <!-- ══ СЛАЙД 11 — ЛАНДШАФТ И ДИЗАЙН ══ -->
+      <div class="slide s11" data-title="Дизайн и ландшафт">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-split">
+          <div class="role-card anim">
+            <div class="role-badge">🎨 Дизайн интерьера</div>
+            <h2 class="slide-h2" style="font-size:clamp(1.3rem,2.5vw,2.8rem)">Интерьер<br><em>под ключ</em></h2>
+            <ul class="role-list">
+              <li>3D-визуализация за 3 дня</li>
+              <li>Авторский надзор в процессе</li>
+              <li>Смета и спецификация</li>
+              <li>Комплектация мебелью</li>
+              <li>BIM-модель для подрядчика</li>
+            </ul>
+          </div>
+          <div class="role-card anim" style="animation-delay:.15s">
+            <div class="role-badge">🌿 Ландшафт</div>
+            <h2 class="slide-h2" style="font-size:clamp(1.3rem,2.5vw,2.8rem)">Участок<br><em>как в кино</em></h2>
+            <ul class="role-list">
+              <li>Топографическая съёмка</li>
+              <li>Дренаж и ирригация</li>
+              <li>Водоёмы и альпинарии</li>
+              <li>Освещение участка</li>
+              <li>Подбор растений по климату</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-watermark">12</div>
+      </div>
+
+      <!-- ══ СЛАЙД 12 — ЦИФРОВОЙ ОФИС ══ -->
+      <div class="slide s12" data-title="Цифровой офис и документооборот">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-right">
+          <div style="display:flex;align-items:center;justify-content:center">
+            <div class="visual-blob">💼</div>
+          </div>
+          <div>
+            <div class="slide-label anim">Цифровой офис</div>
+            <h2 class="slide-h2 anim">Весь бизнес<br>в <em>одном кабинете</em><br>онлайн</h2>
+            <p class="slide-sub anim">Личный кабинет заменяет CRM, бухгалтерию и юриста. Документы, договора, сметы — в одном месте.</p>
+            <div class="feat-grid feat-grid-2 anim">
+              <div class="feat"><div class="feat-ico">📄</div><div class="feat-title">Договора онлайн</div><div class="feat-desc">ЭЦП в 1 клик</div></div>
+              <div class="feat"><div class="feat-ico">📊</div><div class="feat-title">Сметы</div><div class="feat-desc">Авто-расчёт по нормативам</div></div>
+              <div class="feat"><div class="feat-ico">📱</div><div class="feat-title">Мобильное app</div><div class="feat-desc">iOS и Android</div></div>
+              <div class="feat"><div class="feat-ico">🔒</div><div class="feat-title">Безопасность</div><div class="feat-desc">Хранение через Госуслуги</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">13</div>
+      </div>
+
+      <!-- ══ СЛАЙД 13 — ЭКОСИСТЕМА ══ -->
+      <div class="slide s13" data-title="Экосистема MATRIX CORE">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-hero">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Экосистема</div>
+            <h2 class="slide-h2 anim" style="text-align:center;font-size:clamp(1.8rem,4vw,4.8rem)">14 платформ в одной<br><em>экосистеме MATRIX CORE</em></h2>
+            <div class="tech-grid anim" style="justify-content:center;max-width:900px;margin:0 auto clamp(14px,2vw,28px)">
+              <div class="tech-badge gold">🏠 Дома-Цены.РФ</div>
+              <div class="tech-badge">🤝 Заказчики.РФ</div>
+              <div class="tech-badge">👷 Подрядчики.РФ</div>
+              <div class="tech-badge">💼 Вакансии.РФ</div>
+              <div class="tech-badge">📢 Объявления.РФ</div>
+              <div class="tech-badge gold">🛒 Онлайн-Маркет.РФ</div>
+              <div class="tech-badge">🏡 Купить Дом.РФ</div>
+              <div class="tech-badge">🌿 Купить Землю.РФ</div>
+              <div class="tech-badge">🏢 Офис-Онлайн.РФ</div>
+              <div class="tech-badge green">🤖 Рада (ИИ)</div>
+              <div class="tech-badge">📋 Мой-Стандарт.РФ</div>
+              <div class="tech-badge">⚖️ Сеть-Услуг.РФ</div>
+              <div class="tech-badge gold">🏗 Без Посредника.РФ</div>
+              <div class="tech-badge">📐 Проекты.РФ</div>
+            </div>
+            <p class="slide-sub anim" style="text-align:center;margin:0 auto">Единый личный кабинет. SSO-авторизация. Все данные синхронизированы.</p>
+          </div>
+        </div>
+        <div class="slide-watermark">14</div>
+      </div>
+
+      <!-- ══ СЛАЙД 14 — ПРИЗЫВ ══ -->
+      <div class="slide s14" data-title="Начните прямо сейчас">
+        <div class="slide-bg"></div>
+        <div class="slide-inner layout-hero">
+          <div>
+            <div class="slide-label anim" style="justify-content:center">Присоединяйтесь</div>
+            <h1 class="slide-h1 anim" style="text-align:center;font-size:clamp(2.6rem,6vw,7rem)">
+              Строить <em>проще</em><br>чем вы думали
+            </h1>
+            <p class="slide-sub anim" style="text-align:center;margin:0 auto clamp(16px,2.5vw,36px)">
+              Зарегистрируйтесь на платформе и получите доступ к 1 347 подрядчикам, 12 000+ проектам и прямым ценам от производителей — прямо сейчас.
+            </p>
+            <div class="anim" style="display:flex;gap:clamp(10px,1.5vw,22px);justify-content:center;flex-wrap:wrap">
+              <button class="cta-btn" onclick="window.open('https://офис-онлайн.рф/register','_blank')">🏗 Зарегистрироваться бесплатно</button>
+              <button class="cta-btn" style="background:transparent;border:1.5px solid var(--gold);color:var(--gold);box-shadow:none" onclick="document.getElementById('cinema').querySelector('.ctrl-btn[data-video]').click()">▶ Смотреть видео</button>
+            </div>
+            <div class="stats anim" style="justify-content:center;margin-top:clamp(20px,3vw,44px)">
+              <div class="stat" style="align-items:center"><span class="stat-n">0 ₽</span><span class="stat-l">Регистрация</span></div>
+              <div class="stat" style="align-items:center"><span class="stat-n">90 сек</span><span class="stat-l">Первый подбор</span></div>
+              <div class="stat" style="align-items:center"><span class="stat-n">24/7</span><span class="stat-l">Рада онлайн</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-watermark">15</div>
+      </div>
+
+    </div><!-- /slides -->
+
+    <!-- Progress bar -->
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- CONTROLS -->
+    <div class="controls" id="controls">
+      <button class="ctrl-btn" id="btn-prev" title="Назад">‹</button>
+      <button class="ctrl-btn active" id="btn-play" title="Пауза">⏸</button>
+      <button class="ctrl-btn" id="btn-next" title="Вперёд">›</button>
+      <button class="ctrl-btn" id="btn-fs" title="Полный экран">⛶</button>
+      <button class="ctrl-btn" id="btn-video" data-video title="Видео режим">🎬</button>
+      <span class="slide-counter"><span id="cnt-cur">01</span> / <span>15</span></span>
+      <span class="ctrl-title" id="ctrl-title">Дома-Цены.РФ · Кинозал</span>
+      <div class="dot-nav" id="dot-nav"></div>
+      <input type="range" class="vol-slider" min="0" max="100" value="70" title="Громкость">
+    </div>
+
+    <!-- VIDEO OVERLAY -->
+    <div class="video-overlay" id="video-overlay">
+      <div class="video-title-bar">
+        <span class="video-title-bar-txt">Дома-Цены.РФ · Официальный ролик 2025</span>
+        <span class="video-rec">REC</span>
+      </div>
+      <div class="video-frame">
+        <div class="video-placeholder">
+          <div class="video-play-ico">▶</div>
+          <div class="video-lbl">Официальный ролик платформы</div>
+          <div class="video-sublbl">Дома-Цены.РФ · 2025 · HD</div>
+          <div class="video-progress-bar"><div class="video-progress-fill" id="vid-prog"></div></div>
+          <div style="font-size:clamp(.6rem,.8vw,.76rem);color:rgba(255,255,255,.2);margin-top:4px;letter-spacing:.1em">Видеофайл подключается в продакшне</div>
+        </div>
+      </div>
+      <button class="video-close" id="video-close" title="Закрыть">✕</button>
+    </div>
+
+  </div><!-- /screen-frame -->
+</div><!-- /cinema -->
+
+<script>
+(function(){
+  /* ── STATE ── */
+  const TOTAL=15,INTERVAL=6000;
+  let cur=0,playing=true,timer=null,pTimer=null,pStart=null;
+
+  const slides=document.querySelectorAll('.slide');
+  const dots=[];
+  const progress=document.getElementById('progress');
+  const cntCur=document.getElementById('cnt-cur');
+  const ctrlTitle=document.getElementById('ctrl-title');
+  const btnPlay=document.getElementById('btn-play');
+  const dotNav=document.getElementById('dot-nav');
+
+  /* ── DOTS ── */
+  slides.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===0?' active':'');
+    d.addEventListener('click',()=>{goTo(i);resetAuto()});
+    dotNav.appendChild(d);dots.push(d);
+  });
+
+  /* ── GO TO ── */
+  function goTo(next){
+    if(next===cur)return;
+    slides[cur].classList.add('exit');
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('active');
+    cur=(next+TOTAL)%TOTAL;
+    slides[cur].classList.remove('exit');
+    slides[cur].classList.add('active');
+    dots[cur].classList.add('active');
+    cntCur.textContent=String(cur+1).padStart(2,'0');
+    ctrlTitle.textContent=slides[cur].dataset.title||'';
+    startProgress();
+  }
+
+  /* ── PROGRESS ── */
+  function startProgress(){
+    clearInterval(pTimer);
+    progress.style.transition='none';
+    progress.style.width='0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      progress.style.transition=`width ${INTERVAL}ms linear`;
+      progress.style.width='100%';
+    }));
+  }
+
+  /* ── AUTO ── */
+  function startAuto(){timer=setInterval(()=>{if(playing)goTo(cur+1);},INTERVAL)}
+  function stopAuto(){clearInterval(timer)}
+  function resetAuto(){stopAuto();if(playing)startAuto()}
+
+  /* ── CONTROLS ── */
+  document.getElementById('btn-prev').addEventListener('click',()=>{goTo(cur-1);resetAuto()});
+  document.getElementById('btn-next').addEventListener('click',()=>{goTo(cur+1);resetAuto()});
+  btnPlay.addEventListener('click',()=>{
+    playing=!playing;
+    btnPlay.textContent=playing?'⏸':'▶';
+    btnPlay.classList.toggle('active',playing);
+    if(playing){startAuto();startProgress()}else{stopAuto();progress.style.transition='none'}
+  });
+
+  /* ── FULLSCREEN ── */
+  document.getElementById('btn-fs').addEventListener('click',()=>{
+    const el=document.getElementById('cinema');
+    if(!document.fullscreenElement){el.requestFullscreen&&el.requestFullscreen()}
+    else{document.exitFullscreen&&document.exitFullscreen()}
+  });
+  document.addEventListener('fullscreenchange',()=>{
+    document.getElementById('btn-fs').textContent=document.fullscreenElement?'⛶':'⛶';
+  });
+
+  /* ── VIDEO MODE ── */
+  const videoOverlay=document.getElementById('video-overlay');
+  const videoClose=document.getElementById('video-close');
+  let vidProg=document.getElementById('vid-prog');
+  let vidTimer=null;
+
+  document.getElementById('btn-video').addEventListener('click',openVideo);
+  videoClose.addEventListener('click',closeVideo);
+  videoOverlay.addEventListener('click',e=>{if(e.target===videoOverlay)closeVideo()});
+
+  function openVideo(){
+    videoOverlay.classList.add('open');
+    stopAuto();
+    // Reset animation
+    vidProg.style.animation='none';
+    void vidProg.offsetWidth;
+    vidProg.style.animation='vidProg 12s linear forwards';
+    vidTimer=setTimeout(closeVideo,12500);
+  }
+  function closeVideo(){
+    videoOverlay.classList.remove('open');
+    clearTimeout(vidTimer);
+    if(playing){startAuto();startProgress()}
+  }
+
+  /* ── KEYBOARD ── */
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp'){goTo(cur-1);resetAuto()}
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){goTo(cur+1);resetAuto()}
+    if(e.key===' '){btnPlay.click()}
+    if(e.key==='f'||e.key==='F'){document.getElementById('btn-fs').click()}
+    if(e.key==='v'||e.key==='V'){openVideo()}
+    if(e.key==='Escape'){closeVideo()}
+  });
+
+  /* ── TOUCH SWIPE ── */
+  let txs=0;
+  document.getElementById('screen-frame').addEventListener('touchstart',e=>{txs=e.touches[0].clientX},{passive:true});
+  document.getElementById('screen-frame').addEventListener('touchend',e=>{
+    const dx=txs-e.changedTouches[0].clientX;
+    if(Math.abs(dx)>50){dx>0?goTo(cur+1):goTo(cur-1);resetAuto()}
+  },{passive:true});
+
+  /* ── CURSOR ── */
+  const cursor=document.getElementById('cursor');
+  let mouseX=0,mouseY=0,curX=0,curY=0;
+  document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});
+  (function animCursor(){
+    curX+=(mouseX-curX)*.18;curY+=(mouseY-curY)*.18;
+    cursor.style.transform=`translate(${curX}px,${curY}px)`;
+    requestAnimationFrame(animCursor);
+  })();
+
+  /* ── INIT ── */
+  ctrlTitle.textContent=slides[0].dataset.title;
+  goTo(0);
+  startAuto();
+})();
+</script>
+</body>
+</html>

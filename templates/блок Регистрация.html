@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<!--
+════════════════════════════════════════════════════════════════════════════
+  ФАЙЛ: catalog-register.html
+  НАЗВАНИЕ: Цифровой Каталог · Регистрация партнёра · MATRIX CORE
+  ВЕРСИЯ: 1.0 | ДАТА: 2026
+
+  СТРУКТУРА ФАЙЛА:
+  ─────────────────────────────────────────────────────────────────────────
+  1.  CSS-ПЕРЕМЕННЫЕ и БАЗОВЫЕ СТИЛИ
+  2.  LAYOUT: 3 зоны — Лево (прогресс) | Центр (карусель форм) | Право (телефон)
+  3.  СТИЛИ ЛЕВОЙ ПАНЕЛИ — прогресс шагов, навигация
+  4.  СТИЛИ ЦЕНТРАЛЬНОЙ КАРУСЕЛИ ФОРМ
+      4a. Шаг 1 — Классификация (выбор сферы)
+      4b. Шаг 2 — Услуги / Производство (по выбранной сфере)
+      4c. Шаг 3 — Контакты и регионы
+      4d. Шаг 4 — Финальное подтверждение
+  5.  СТИЛИ ПРАВОЙ ПАНЕЛИ — телефон Рады
+  6.  ТЕЛЕФОН: Dynamic Island, чат Рады, рекламная карусель
+  7.  JAVASCRIPT:
+      7a. Логика шагов карусели форм (goStep, nextStep, prevStep)
+      7b. Динамический рендер специализаций по сфере
+      7c. Чат Рада — сценарий по шагам + политика данных
+      7d. Карусель подсказок в телефоне
+      7e. Валидация и отправка формы (handleSubmit)
+      7f. Three.js фоновая анимация
+
+  КАК ВНОСИТЬ ИЗМЕНЕНИЯ:
+  ─────────────────────────────────────────────────────────────────────────
+  • Сферы деятельности     → объект SPHERES в JS
+  • Специализации          → поле specs внутри каждой сферы
+  • Регионы                → массив REGIONS
+  • Ответы Рады            → объект RADA_SCRIPT
+  • Подсказки карусели     → массив PHONE_TIPS
+  • Цвета                  → :root → --gold, --neon, --black
+  • API endpoint           → константа API_URL
+════════════════════════════════════════════════════════════════════════════
+-->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цифровой Каталог · Регистрация · MATRIX CORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 1: CSS-ПЕРЕМЕННЫЕ
+   ══════════════════════════════════════════════════════════ */
+:root {
+  --gold:     #c9a84c;
+  --gold-l:   #f2d060;
+  --gold-d:   #8a6f2e;
+  --neon:     #00b4ff;
+  --neon-g:   rgba(0,180,255,.28);
+  --black:    #06060a;
+  --dark:     #0c0b10;
+  --surf:     #13121a;
+  --surf2:    #1c1b24;
+  --text:     #f0eee8;
+  --text-m:   #9e9a90;
+  --text-d:   #4e4c48;
+  --border:   rgba(201,168,76,.14);
+  --border-b: rgba(201,168,76,.32);
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --blue:     #3b82f6;
+  --glass:    rgba(255,255,255,.04);
+  --serif:    'Cormorant Garamond', serif;
+  --sans:     'DM Sans', sans-serif;
+  --ph-w:     290px;
+  --ph-h:     600px;
+}
+
+/* ── Сброс и база ── */
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; overflow:hidden; }
+body { font-family:var(--sans); background:var(--black); color:var(--text); }
+a { text-decoration:none; color:inherit; }
+button { font-family:var(--sans); cursor:pointer; border:none; outline:none; }
+input,select,textarea { font-family:var(--sans); }
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-thumb { background:var(--border-b); border-radius:2px; }
+
+/* 3D canvas */
+#bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.45; }
+
+/* ── Анимации ── */
+@keyframes fadeUp  { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+@keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.35} }
+@keyframes liveDot { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)} 60%{box-shadow:0 0 0 7px rgba(34,197,94,0)} }
+@keyframes spin    { to{transform:rotate(360deg)} }
+@keyframes typBnc  { 0%,100%{transform:translateY(0);opacity:.4} 50%{transform:translateY(-5px);opacity:1} }
+@keyframes slideUp { from{opacity:0;transform:translateY(22px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes glow    { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 2: ОСНОВНОЙ LAYOUT
+   Сетка: 230px (левый прогресс) | 1fr (формы) | 320px (телефон)
+   ══════════════════════════════════════════════════════════ */
+.workspace {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 230px 1fr 320px;
+  height: 100vh;
+  padding: 14px; gap: 14px;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 3: ЛЕВАЯ ПАНЕЛЬ — ПРОГРЕСС И НАВИГАЦИЯ
+   ══════════════════════════════════════════════════════════ */
+.left-panel {
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  display: flex; flex-direction: column;
+  padding: 20px 14px 16px; gap: 0; overflow: hidden;
+}
+
+/* Логотип */
+.lp-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  margin-bottom: 20px; cursor: pointer;
+}
+.lp-logo:hover .lp-logo-text { color: var(--gold-l); }
+.lp-logo-icon { font-size: 1.5rem; }
+.lp-logo-text {
+  font-family: var(--serif); font-size: 1rem;
+  color: var(--gold); line-height: 1.1; transition: color .2s;
+}
+.lp-logo-text small {
+  display: block; font-size: .52rem; letter-spacing: .18em;
+  color: var(--text-d); text-transform: uppercase; font-family: var(--sans);
+}
+
+/* Заголовок раздела */
+.lp-section-title {
+  font-size: .54rem; font-weight: 700; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--text-d);
+  padding: 0 2px 10px; margin-bottom: 4px;
+}
+
+/* ── Шаги прогресса ── */
+/* Добавить шаг: скопируй .step-item и обнови общее кол-во (TOTAL_STEPS в JS) */
+.steps-list { display:flex; flex-direction:column; gap:0; }
+.step-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 8px; border-radius: 10px;
+  cursor: pointer; transition: background .2s;
+  position: relative;
+}
+.step-item:hover { background: rgba(201,168,76,.05); }
+.step-item.active { background: rgba(201,168,76,.1); }
+.step-item.done   { opacity: .7; }
+
+/* Линия между шагами */
+.step-item:not(:last-child)::after {
+  content: '';
+  position: absolute; left: 22px; bottom: -1px;
+  width: 1px; height: 12px;
+  background: var(--border);
+}
+
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem; font-weight: 700;
+  border: 1.5px solid var(--border);
+  color: var(--text-d); background: transparent;
+  transition: all .3s;
+}
+.step-item.active .step-num {
+  border-color: var(--gold); background: var(--gold); color: var(--black);
+  box-shadow: 0 0 14px rgba(201,168,76,.35);
+}
+.step-item.done .step-num {
+  border-color: var(--green); background: rgba(34,197,94,.15); color: var(--green);
+}
+.step-info { flex: 1; padding-top: 2px; }
+.step-label {
+  font-size: .72rem; font-weight: 600; color: var(--text-m);
+  line-height: 1.2; margin-bottom: 2px;
+}
+.step-item.active .step-label { color: var(--gold); }
+.step-item.done .step-label { color: var(--green); }
+.step-desc { font-size: .58rem; color: var(--text-d); line-height: 1.4; }
+
+/* Полоска общего прогресса */
+.progress-bar-wrap {
+  margin-top: auto; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-size: .58rem; color: var(--text-d); margin-bottom: 7px;
+}
+.progress-bar {
+  height: 3px; background: rgba(255,255,255,.06);
+  border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon), var(--gold));
+  border-radius: 2px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 8px var(--neon-g);
+}
+
+/* Кнопка "Главная" */
+.home-btn {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(201,168,76,.07); border: 1px solid var(--border);
+  color: var(--text-m); font-size: .7rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  transition: all .2s; cursor: pointer;
+}
+.home-btn:hover {
+  background: var(--gold); color: var(--black);
+  border-color: var(--gold); transform: translateY(-1px);
+}
+
+/* Статистика каталога */
+.catalog-stats {
+  margin-top: 12px; padding: 12px 8px;
+  background: rgba(255,255,255,.03); border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.cs-title {
+  font-size: .52rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--text-d); margin-bottom: 8px;
+}
+.cs-row {
+  display: flex; justify-content: space-between;
+  padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.03);
+}
+.cs-row:last-child { border: none; }
+.cs-lbl { font-size: .62rem; color: var(--text-d); }
+.cs-val { font-family: var(--serif); font-size: .88rem; color: var(--gold); }
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 4: ЦЕНТРАЛЬНАЯ КАРУСЕЛЬ ФОРМ
+   ══════════════════════════════════════════════════════════ */
+.forms-panel {
+  background: rgba(10,10,16,.78);
+  border: 1px solid rgba(201,168,76,.2);
+  border-radius: 26px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  display: flex; flex-direction: column;
+  overflow: hidden; position: relative;
+}
+
+/* Декоративная полоска */
+.forms-panel::before {
+  content: ''; display: block; height: 2px; flex-shrink: 0;
+  background: linear-gradient(90deg, transparent, var(--neon) 25%, var(--gold) 50%, var(--neon) 75%, transparent);
+  animation: glow 4s ease-in-out infinite;
+}
+
+/* Шапка формы */
+.form-header {
+  flex-shrink: 0; padding: 22px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.fh-left {}
+.fh-badge {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 8px;
+}
+.fh-badge-line { width: 22px; height: 1px; background: var(--neon); }
+.fh-badge-text {
+  font-size: .55rem; font-weight: 700; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--neon);
+}
+.fh-badge-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); animation: liveDot 2s infinite;
+}
+.form-title {
+  font-family: var(--serif); font-size: clamp(1.5rem,2.5vw,2rem);
+  font-weight: 300; color: #fff; line-height: 1.1;
+}
+.form-title em { font-style: italic; color: var(--gold); }
+.form-sub { font-size: .72rem; color: var(--text-m); margin-top: 5px; line-height: 1.5; }
+
+/* Шаг X из N */
+.step-counter {
+  font-family: var(--serif); font-size: 1.5rem;
+  color: rgba(201,168,76,.35); font-weight: 300; white-space: nowrap;
+}
+.step-counter strong { color: var(--gold); font-size: 2rem; font-weight: 600; }
+
+/* ── Контейнер шагов ── */
+.steps-container {
+  flex: 1; overflow: hidden; position: relative; min-height: 0;
+}
+
+/* Каждый шаг — позиционированный слой */
+/* Добавить шаг: создай <div class="form-step" data-step="N"> и добавь в JS */
+.form-step {
+  position: absolute; inset: 0;
+  opacity: 0; pointer-events: none;
+  transform: translateX(40px) scale(.98);
+  transition: opacity .42s cubic-bezier(.4,0,.2,1), transform .42s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto; padding: 22px 28px 18px;
+}
+.form-step.active {
+  opacity: 1; pointer-events: auto;
+  transform: translateX(0) scale(1);
+}
+.form-step.exit {
+  opacity: 0; transform: translateX(-40px) scale(.98);
+  transition: opacity .3s, transform .3s;
+}
+
+/* ── Универсальные стили элементов форм ── */
+.field-group { margin-bottom: 18px; }
+.field-label {
+  display: block; font-size: .6rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--text-d); margin-bottom: 8px;
+}
+.field-label .req { color: var(--gold); margin-left: 2px; }
+.field-input, .field-select, .field-textarea {
+  width: 100%; padding: 11px 15px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px; color: var(--text);
+  font-size: .82rem; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: rgba(201,168,76,.5);
+  box-shadow: 0 0 0 3px rgba(201,168,76,.07);
+}
+.field-input::placeholder, .field-textarea::placeholder { color: var(--text-d); }
+.field-select { background: rgba(12,11,16,.9); }
+.field-select option { background: #0c0b10; }
+.field-textarea { resize: vertical; min-height: 72px; line-height: 1.55; }
+.field-hint { font-size: .58rem; color: var(--text-d); margin-top: 5px; }
+.field-error { font-size: .6rem; color: var(--red); margin-top: 4px; display: none; }
+.field-error.show { display: block; }
+
+/* Двухколоночная сетка */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+/* ── Карточки сферы деятельности (шаг 1) ── */
+.sphere-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+  margin-bottom: 16px;
+}
+.sphere-card {
+  padding: 16px 12px; border-radius: 14px; cursor: pointer;
+  background: rgba(255,255,255,.03);
+  border: 1.5px solid rgba(255,255,255,.07);
+  text-align: center; transition: all .25s;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.sphere-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--gold); transform: scaleX(0); transform-origin: left;
+  transition: transform .28s;
+}
+.sphere-card:hover { border-color: rgba(201,168,76,.3); transform: translateY(-2px); }
+.sphere-card:hover::after { transform: scaleX(1); }
+.sphere-card.selected {
+  background: rgba(201,168,76,.12);
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(201,168,76,.15);
+}
+.sphere-card.selected::after { transform: scaleX(1); }
+.sphere-ico { font-size: 2rem; }
+.sphere-name {
+  font-size: .68rem; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--text-m); line-height: 1.3;
+}
+.sphere-card.selected .sphere-name { color: var(--gold); }
+.sphere-desc { font-size: .56rem; color: var(--text-d); line-height: 1.4; }
+.sphere-check {
+  position: absolute; top: 8px; right: 8px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--gold); color: var(--black);
+  font-size: .7rem; display: none; align-items: center; justify-content: center;
+}
+.sphere-card.selected .sphere-check { display: flex; }
+
+/* ── Чекбоксы специализаций (шаг 2) ── */
+.spec-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+  margin-bottom: 16px;
+}
+.spec-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 11px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  transition: all .2s;
+}
+.spec-item:hover { border-color: var(--border-b); background: rgba(201,168,76,.06); }
+.spec-item.selected {
+  background: rgba(201,168,76,.1); border-color: var(--gold);
+}
+.spec-cb {
+  width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,.2); background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; transition: all .2s;
+}
+.spec-item.selected .spec-cb {
+  background: var(--gold); border-color: var(--gold); color: var(--black);
+}
+.spec-txt { font-size: .68rem; font-weight: 500; color: var(--text-m); }
+.spec-item.selected .spec-txt { color: var(--gold); }
+
+/* ── Регионы (мультиселект) ── */
+.regions-grid {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 7px;
+  margin-bottom: 14px;
+}
+.region-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px; border-radius: 8px; cursor: pointer;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+  transition: all .2s;
+}
+.region-item:hover { border-color: var(--border-b); }
+.region-item.selected {
+  background: rgba(0,180,255,.08); border-color: rgba(0,180,255,.35);
+}
+.region-cb { font-size: .7rem; color: var(--text-d); transition: color .2s; }
+.region-item.selected .region-cb { color: var(--neon); }
+.region-txt { font-size: .66rem; color: var(--text-m); }
+.region-item.selected .region-txt { color: var(--neon); }
+
+/* ── Карточка итога (шаг 4) ── */
+.summary-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px 20px; margin-bottom: 16px;
+}
+.sc-title {
+  font-size: .58rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--text-d); margin-bottom: 12px;
+}
+.sc-row {
+  display: flex; gap: 10px; padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.sc-row:last-child { border: none; }
+.sc-key { font-size: .65rem; color: var(--text-d); min-width: 110px; }
+.sc-val { font-size: .7rem; color: var(--text); font-weight: 500; flex: 1; }
+.sc-val.gold { color: var(--gold); font-family: var(--serif); font-size: .85rem; }
+.sc-val.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.sc-tag {
+  padding: 2px 8px; border-radius: 20px;
+  background: rgba(201,168,76,.12); border: 1px solid var(--border-b);
+  font-size: .56rem; color: var(--gold);
+}
+.sc-tag.blue {
+  background: rgba(0,180,255,.1); border-color: rgba(0,180,255,.3); color: var(--neon);
+}
+
+/* Политика данных */
+.policy-box {
+  background: rgba(34,197,94,.05); border: 1px solid rgba(34,197,94,.14);
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+  display: flex; gap: 10px;
+}
+.policy-ico { font-size: 1.2rem; flex-shrink: 0; }
+.policy-txt { font-size: .68rem; color: var(--text-m); line-height: 1.65; }
+.policy-txt strong { color: var(--green); }
+
+/* Соглашение чекбокс */
+.agreement {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: .68rem; color: var(--text-m); line-height: 1.55;
+  margin-bottom: 18px; cursor: pointer;
+}
+.agreement input { accent-color: var(--gold); width:14px; height:14px; margin-top:2px; flex-shrink:0; }
+.agreement a { color: var(--gold); }
+
+/* ── Кнопки навигации формы ── */
+.form-nav {
+  flex-shrink: 0; padding: 14px 28px 18px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.btn-prev {
+  padding: 11px 22px; border-radius: 10px;
+  background: transparent; border: 1px solid rgba(255,255,255,.12);
+  color: var(--text-m); font-size: .72rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  transition: all .2s; display: flex; align-items: center; gap: 7px;
+}
+.btn-prev:hover { border-color: var(--border-b); color: var(--gold); }
+.btn-next {
+  flex: 1; max-width: 300px; padding: 13px 22px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-d));
+  font-family: var(--sans); font-size: .76rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--black);
+  transition: all .25s; box-shadow: 0 4px 18px rgba(201,168,76,.28);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.btn-next::before {
+  content: ''; position: absolute; top:0; left:-100%;
+  width:55%; height:100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
+  transition: left .5s;
+}
+.btn-next:hover::before { left: 160%; }
+.btn-next:hover {
+  background: linear-gradient(135deg, var(--gold-l), var(--gold));
+  transform: translateY(-2px); box-shadow: 0 8px 28px rgba(201,168,76,.42);
+}
+.btn-next:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-spinner { display:none; width:14px; height:14px; border:2px solid rgba(0,0,0,.25); border-top-color:var(--black); border-radius:50%; animation:spin .7s linear infinite; }
+.btn-next.loading .btn-spinner { display:block; }
+
+/* ── Экран успеха ── */
+.success-screen {
+  position: absolute; inset: 0; z-index: 30;
+  background: rgba(10,10,16,.96); backdrop-filter: blur(8px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px; opacity: 0; pointer-events: none;
+  transition: opacity .5s;
+}
+.success-screen.show { opacity: 1; pointer-events: auto; }
+.success-ico { font-size: 4rem; margin-bottom: 20px; animation: slideUp .5s .2s both; }
+.success-title {
+  font-family: var(--serif); font-size: 2.2rem; font-weight: 300;
+  color: #fff; text-align: center; line-height: 1.15; margin-bottom: 12px;
+  animation: slideUp .5s .3s both;
+}
+.success-title em { font-style: italic; color: var(--gold); }
+.success-sub {
+  font-size: .82rem; color: var(--text-m); text-align: center;
+  line-height: 1.75; max-width: 440px; margin-bottom: 30px;
+  animation: slideUp .5s .4s both;
+}
+.success-btns { display: flex; gap: 10px; animation: slideUp .5s .5s both; }
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 5: ПРАВАЯ ПАНЕЛЬ — ТЕЛЕФОН РАДЫ
+   ══════════════════════════════════════════════════════════ */
+.right-panel {
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  display: flex; flex-direction: column;
+  padding: 10px; gap: 8px; overflow: hidden;
+}
+.rp-header {
+  flex-shrink: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 2px 6px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.rp-title { font-size: .58rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--text-d); }
+.rp-live { display: flex; align-items: center; gap: 5px; font-size: .58rem; color: var(--green); }
+.rp-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+
+.phone-stage {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; min-height: 0;
+}
+
+/* ── Телефон ── */
+.iphone {
+  width: var(--ph-w); height: var(--ph-h);
+  border-radius: 44px;
+  background: linear-gradient(155deg,#2a2638 0%,#121018 50%,#1e1c2c 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.06),
+    0 0 0 2.5px rgba(0,0,0,.9),
+    0 0 0 4px rgba(255,255,255,.04),
+    0 36px 80px rgba(0,0,0,.8),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  position: relative; overflow: visible; flex-shrink: 0;
+}
+.iphone::before { content:''; position:absolute; left:-3.5px; top:128px; width:3.5px; height:34px; background:linear-gradient(180deg,#333,#222,#333); border-radius:2px 0 0 2px; }
+.iphone::after  { content:''; position:absolute; right:-3.5px; top:108px; width:3.5px; height:54px; background:linear-gradient(180deg,#333,#222,#333); border-radius:0 2px 2px 0; }
+.iscreen { position:absolute; inset:8px; border-radius:38px; overflow:hidden; background:#08060e; }
+
+/* Dynamic Island */
+.d-island {
+  position:absolute; top:10px; left:50%; transform:translateX(-50%);
+  z-index:30; background:#000; border-radius:16px;
+  width:84px; height:26px;
+  display:flex; align-items:center; justify-content:space-between; padding:0 9px;
+  transition:width .4s cubic-bezier(.4,0,.2,1),border-radius .4s;
+  overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.7); cursor:pointer;
+}
+.d-island.wide { width:200px; border-radius:20px; }
+.di-cam { width:7px; height:7px; border-radius:50%; background:#1a1a1a; flex-shrink:0; }
+.di-cam::after { content:''; display:block; width:3px; height:3px; border-radius:50%; background:#0e0e0e; margin:2px; }
+.di-info { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden; }
+.di-dot { width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 1.6s infinite; flex-shrink:0; }
+.di-txt { font-size:.46rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.4); }
+.di-mic { width:6px; height:6px; border-radius:50%; background:#1a1a1a; flex-shrink:0; }
+
+/* Status bar */
+.sbar { position:absolute; top:0; left:0; right:0; z-index:20; padding:12px 18px 0; display:flex; align-items:center; justify-content:space-between; }
+.sbar-time { font-size:.56rem; font-weight:600; color:rgba(255,255,255,.55); }
+.sbar-icons { display:flex; align-items:center; gap:4px; }
+.sbar-sig { display:flex; align-items:flex-end; gap:1px; }
+.sbar-sig span { width:2px; background:rgba(255,255,255,.45); border-radius:1px; }
+.sbar-sig span:nth-child(1){height:3px} .sbar-sig span:nth-child(2){height:5px} .sbar-sig span:nth-child(3){height:7px} .sbar-sig span:nth-child(4){height:9px}
+.sbar-batt { width:16px; height:8px; border:1px solid rgba(255,255,255,.35); border-radius:2px; position:relative; display:flex; align-items:center; padding:1px; }
+.sbar-batt::after { content:''; position:absolute; right:-3px; top:50%; transform:translateY(-50%); width:2px; height:4px; background:rgba(255,255,255,.35); border-radius:0 1px 1px 0; }
+.sbar-bfill { height:100%; width:76%; background:var(--green); border-radius:1px; }
+
+/* ── Режим чата (основной) ── */
+.chat-mode {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+}
+.chat-header {
+  padding: 48px 14px 10px;
+  background: linear-gradient(180deg,rgba(8,6,14,1) 0%,rgba(8,6,14,.92) 100%);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.chat-ava {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg,var(--gold),var(--gold-d));
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(201,168,76,.2);
+}
+.chat-name { font-size: .7rem; font-weight: 700; color: var(--text); }
+.chat-status { font-size: .52rem; color: var(--green); letter-spacing: .06em; }
+.chat-toggle {
+  margin-left: auto; padding: 5px 8px; border-radius: 7px;
+  background: rgba(255,255,255,.06); color: var(--text-m); font-size: .56rem;
+  cursor: pointer; transition: all .2s; border: none;
+}
+.chat-toggle:hover { background: rgba(255,255,255,.12); color: var(--text); }
+
+/* Карусель подсказок (вверху чата) */
+.tip-carousel {
+  flex-shrink: 0; padding: 10px 12px 6px;
+  background: rgba(8,6,14,.6);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  overflow: hidden;
+}
+.tip-slide {
+  display: none; animation: slideUp .35s both;
+}
+.tip-slide.active { display: block; }
+.tip-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .44rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold); opacity: .7; margin-bottom: 5px;
+}
+.tip-badge-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.tip-text { font-size: .6rem; color: var(--text-m); line-height: 1.55; }
+.tip-text strong { color: var(--text); }
+.tip-dots {
+  display: flex; gap: 4px; margin-top: 7px;
+  justify-content: center;
+}
+.tip-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(201,168,76,.25); cursor: pointer; transition: all .2s; }
+.tip-dot.active { width: 12px; border-radius: 2px; background: var(--gold); }
+
+/* Сообщения */
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.chat-msgs::-webkit-scrollbar { width: 2px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--border-b); }
+.cmsg { max-width: 88%; display: flex; flex-direction: column; gap: 2px; }
+.cmsg.bot { align-self: flex-start; }
+.cmsg.user { align-self: flex-end; }
+.cmsg-bbl {
+  padding: 8px 11px; border-radius: 14px;
+  font-size: .62rem; line-height: 1.55;
+}
+.cmsg.bot .cmsg-bbl {
+  background: rgba(255,255,255,.07); color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.cmsg.user .cmsg-bbl {
+  background: var(--gold); color: var(--black); font-weight: 500;
+  border-bottom-right-radius: 4px;
+}
+.cmsg-time { font-size: .43rem; color: var(--text-d); padding: 0 4px; }
+.cmsg.user .cmsg-time { text-align: right; }
+/* Typing dots */
+.typing { display:flex; gap:4px; padding:10px 12px; align-self:flex-start; }
+.typing span { width:5px; height:5px; border-radius:50%; background:var(--text-d); }
+.typing span:nth-child(1){animation:typBnc .9s 0s infinite}
+.typing span:nth-child(2){animation:typBnc .9s .15s infinite}
+.typing span:nth-child(3){animation:typBnc .9s .3s infinite}
+
+/* Быстрые кнопки Рады */
+.quick-btns {
+  flex-shrink: 0; padding: 6px 10px;
+  display: flex; flex-wrap: wrap; gap: 5px;
+  background: rgba(8,6,14,.5);
+}
+.qbtn {
+  padding: 5px 10px; border-radius: 20px; font-size: .58rem; font-weight: 600;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  color: var(--text-m); cursor: pointer; transition: all .2s; letter-spacing: .04em;
+}
+.qbtn:hover { background: rgba(201,168,76,.14); border-color: var(--border-b); color: var(--gold); }
+.qbtn.gold { background: rgba(201,168,76,.12); border-color: var(--border-b); color: var(--gold); }
+
+/* Input bar */
+.chat-input-bar {
+  padding: 8px 10px 14px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(8,6,14,.98); border-top: 1px solid rgba(255,255,255,.06);
+}
+.chat-inp {
+  flex: 1; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px; padding: 7px 12px; color: var(--text); font-family: var(--sans);
+  font-size: .62rem; outline: none;
+}
+.chat-inp:focus { border-color: rgba(201,168,76,.4); }
+.chat-inp::placeholder { color: var(--text-d); }
+.chat-send {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--gold); color: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; flex-shrink: 0; transition: transform .2s;
+}
+.chat-send:hover { transform: scale(1.1); }
+
+/* Быстрые кнопки под телефоном */
+.rp-quick {
+  flex-shrink: 0; display: flex; gap: 5px; padding: 2px 0;
+}
+.rp-qbtn {
+  flex: 1; padding: 7px 4px; border-radius: 10px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06);
+  color: var(--text-d); font-size: .52rem; font-weight: 600;
+  text-align: center; letter-spacing: .05em;
+  transition: all .2s; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+}
+.rp-qbtn:hover { background: rgba(201,168,76,.12); border-color: var(--border-b); color: var(--gold); }
+.rp-qbtn-ico { font-size: .95rem; }
+
+/* ══════════════════════════════════════════════════════════
+   БЛОК 6: АДАПТИВНОСТЬ
+   ══════════════════════════════════════════════════════════ */
+@media(max-width:1100px) {
+  .workspace { grid-template-columns: 200px 1fr 0; overflow-y: auto; }
+  .right-panel { display: none; }
+}
+@media(max-width:800px) {
+  html, body { overflow: auto; }
+  .workspace { grid-template-columns: 1fr; height: auto; padding: 10px; gap: 10px; }
+  .left-panel { display: none; }
+  .sphere-grid { grid-template-columns: repeat(2,1fr); }
+  .spec-grid { grid-template-columns: repeat(2,1fr); }
+  .field-row { grid-template-columns: 1fr; }
+}
+
+/* ── Модальное окно политики данных ── */
+.policy-modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.82); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+  padding: 20px;
+}
+.policy-modal.open { opacity: 1; pointer-events: auto; }
+.policy-modal-card {
+  width: 100%; max-width: 620px; max-height: 82vh;
+  background: #0c0b10; border: 1px solid rgba(201,168,76,.28);
+  border-radius: 22px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 24px 80px rgba(0,0,0,.7);
+  animation: slideUp .35s both;
+}
+.pm-header {
+  padding: 20px 24px 16px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg,rgba(201,168,76,.06) 0%,transparent 100%);
+}
+.pm-title { font-family: var(--serif); font-size: 1.4rem; color: var(--gold); font-weight: 300; }
+.pm-title em { font-style: italic; }
+.pm-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(255,255,255,.07); color: var(--text-m);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; cursor: pointer; transition: all .2s; border: none;
+}
+.pm-close:hover { background: rgba(255,255,255,.14); color: var(--text); }
+.pm-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.pm-section { margin-bottom: 20px; }
+.pm-s-title {
+  font-size: .62rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.pm-s-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.pm-text { font-size: .72rem; color: var(--text-m); line-height: 1.75; }
+.pm-list { padding-left: 0; list-style: none; }
+.pm-list li { padding: 5px 0; font-size: .7rem; color: var(--text-m); line-height: 1.5;
+  display: flex; gap: 8px; }
+.pm-list li::before { content: '•'; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+.pm-list.no li::before { content: '✗'; color: var(--red); }
+.pm-list.yes li::before { content: '✓'; color: var(--green); }
+.pm-footer {
+  padding: 14px 24px; flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+}
+.pm-version { font-size: .58rem; color: var(--text-d); }
+.pm-agree-btn {
+  padding: 10px 24px; border-radius: 10px;
+  background: linear-gradient(135deg,var(--gold),var(--gold-d));
+  font-family: var(--sans); font-size: .72rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--black);
+  cursor: pointer; transition: all .22s; border: none;
+}
+.pm-agree-btn:hover { background: linear-gradient(135deg,var(--gold-l),var(--gold)); transform: translateY(-1px); }
+
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="workspace">
+
+<!-- ══════════════════════════════════════════════════════
+     ЛЕВАЯ ПАНЕЛЬ — ПРОГРЕСС ШАГОВ
+     ══════════════════════════════════════════════════════ -->
+<aside class="left-panel">
+
+  <!-- Логотип / Возврат на главную -->
+  <div class="lp-logo" onclick="location.href='/'">
+    <div class="lp-logo-icon">⬡</div>
+    <div class="lp-logo-text">
+      MATRIX CORE<span style="color:var(--neon)"></span>
+      <small>цифровой каталог</small>
+    </div>
+  </div>
+
+  <div class="lp-section-title">Этапы регистрации</div>
+
+  <!-- Шаги прогресса: клик → goStep(N) -->
+  <div class="steps-list">
+    <div class="step-item active" id="si-1" onclick="goStep(1)">
+      <div class="step-num" id="sn-1">1</div>
+      <div class="step-info">
+        <div class="step-label">Сфера деятельности</div>
+        <div class="step-desc">Кем вы являетесь в экосистеме</div>
+      </div>
+    </div>
+    <div class="step-item" id="si-2" onclick="goStep(2)">
+      <div class="step-num" id="sn-2">2</div>
+      <div class="step-info">
+        <div class="step-label">Специализация</div>
+        <div class="step-desc">Виды услуг или продуктов</div>
+      </div>
+    </div>
+    <div class="step-item" id="si-3" onclick="goStep(3)">
+      <div class="step-num" id="sn-3">3</div>
+      <div class="step-info">
+        <div class="step-label">Контакты и регион</div>
+        <div class="step-desc">Как вас найти</div>
+      </div>
+    </div>
+    <div class="step-item" id="si-4" onclick="goStep(4)">
+      <div class="step-num" id="sn-4">4</div>
+      <div class="step-info">
+        <div class="step-label">Подтверждение</div>
+        <div class="step-desc">Проверьте и отправьте</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Прогресс-бар -->
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Прогресс</span>
+      <span id="prog-pct">25%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:25%"></div>
+    </div>
+  </div>
+
+  <!-- Статистика каталога -->
+  <div class="catalog-stats">
+    <div class="cs-title">В каталоге сейчас</div>
+    <div class="cs-row">
+      <span class="cs-lbl">Компаний</span>
+      <span class="cs-val" id="cnt1">—</span>
+    </div>
+    <div class="cs-row">
+      <span class="cs-lbl">Сфер</span>
+      <span class="cs-val" id="cnt2">6</span>
+    </div>
+    <div class="cs-row">
+      <span class="cs-lbl">Регионов</span>
+      <span class="cs-val" id="cnt3">—</span>
+    </div>
+  </div>
+
+  <!-- Кнопка "Главная страница" -->
+  <button class="home-btn" onclick="location.href='/'">
+    🏠 Главная страница
+  </button>
+
+</aside>
+
+
+<!-- ══════════════════════════════════════════════════════
+     ЦЕНТР — КАРУСЕЛЬ ФОРМ (4 шага)
+     ══════════════════════════════════════════════════════ -->
+<main class="forms-panel">
+
+  <!-- Шапка -->
+  <div class="form-header">
+    <div class="fh-left">
+      <div class="fh-badge">
+        <div class="fh-badge-line"></div>
+        <span class="fh-badge-text">Цифровой каталог</span>
+        <div class="fh-badge-dot"></div>
+      </div>
+      <div class="form-title" id="form-title">
+        Выберите <em>сферу деятельности</em>
+      </div>
+      <div class="form-sub" id="form-sub">
+        Это определит, как система классифицирует вас в каталоге и какие партнёры вас найдут
+      </div>
+    </div>
+    <div class="step-counter">
+      <strong id="sc-cur">1</strong>/<span id="sc-tot">4</span>
+    </div>
+  </div>
+
+  <!-- Контейнер шагов -->
+  <div class="steps-container">
+
+    <!-- ════════════════════════════════════════
+         ШАГ 1: ВЫБОР СФЕРЫ ДЕЯТЕЛЬНОСТИ
+         Карточки-категории — выбор одной сферы
+         Добавить сферу: в SPHERES в JS
+         ════════════════════════════════════════ -->
+    <div class="form-step active" data-step="1" id="step-1">
+      <p style="font-size:.74rem;color:var(--text-m);margin-bottom:16px;line-height:1.6;">
+        Выберите одну категорию, которая лучше всего описывает вашу компанию.
+        На следующем шаге вы уточните специализацию.
+      </p>
+      <div class="sphere-grid" id="sphere-grid">
+        <!-- Карточки генерируются JS: buildSphereCards() -->
+      </div>
+      <div class="field-group" id="sphere-error-wrap" style="display:none">
+        <div class="field-error show">Выберите сферу деятельности, чтобы продолжить</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         ШАГ 2: СПЕЦИАЛИЗАЦИЯ
+         Зависит от выбранной сферы (шаг 1)
+         Содержимое генерируется JS: buildSpecItems()
+         ════════════════════════════════════════ -->
+    <div class="form-step" data-step="2" id="step-2">
+      <p style="font-size:.74rem;color:var(--text-m);margin-bottom:14px;line-height:1.6;">
+        Отметьте все направления, которыми занимается ваша компания.
+        Это поможет нейросети Рада точнее подбирать вам партнёров.
+      </p>
+      <div class="spec-grid" id="spec-grid">
+        <!-- Генерируется JS по выбранной сфере -->
+      </div>
+      <!-- Поле "добавить свою специализацию" -->
+      <div class="field-group">
+        <label class="field-label">Добавить свою специализацию</label>
+        <input class="field-input" id="spec-custom"
+          placeholder="Например: монолитное домостроение, умный дом...">
+        <div class="field-hint">Через запятую, если несколько</div>
+      </div>
+      <!-- Количество сотрудников -->
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Количество сотрудников</label>
+          <select class="field-select" id="employees">
+            <option value="">Не указано</option>
+            <option value="1-10">1–10</option>
+            <option value="11-50">11–50</option>
+            <option value="51-200">51–200</option>
+            <option value="201-500">201–500</option>
+            <option value="500+">500+</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Год основания</label>
+          <input class="field-input" id="year-founded" type="number"
+            min="1900" max="2026" placeholder="2015">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Сертификаты / Членства</label>
+        <input class="field-input" id="certs"
+          placeholder="СРО, ИСО 9001, НОПРИЗ...">
+        <div class="field-hint">Необязательно — повышает доверие в каталоге</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         ШАГ 3: КОНТАКТЫ И РЕГИОНЫ
+         Обязательные: название, телефон, email
+         ════════════════════════════════════════ -->
+    <div class="form-step" data-step="3" id="step-3">
+      <div class="field-row">
+        <div class="field-group" style="grid-column:1/-1">
+          <label class="field-label">Название компании <span class="req">*</span></label>
+          <input class="field-input" id="company-name"
+            placeholder="ООО «Строй-Партнёр»" autocomplete="organization">
+          <div class="field-error" id="err-company">Укажите название компании</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Телефон <span class="req">*</span></label>
+          <input class="field-input" id="contact-phone" type="tel"
+            placeholder="+7 (___) ___-__-__" autocomplete="tel">
+          <div class="field-error" id="err-phone">Введите корректный номер</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email <span class="req">*</span></label>
+          <input class="field-input" id="contact-email" type="email"
+            placeholder="info@company.ru" autocomplete="email">
+          <div class="field-error" id="err-email">Введите корректный email</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Контактное лицо</label>
+          <input class="field-input" id="contact-person"
+            placeholder="Иванов Иван" autocomplete="name">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Сайт</label>
+          <input class="field-input" id="website" type="url"
+            placeholder="https://company.ru" autocomplete="url">
+        </div>
+      </div>
+
+      <!-- Регионы работы (мультиселект-карточки) -->
+      <div class="field-group">
+        <label class="field-label">Регионы работы <span class="req">*</span></label>
+        <div class="regions-grid" id="regions-grid">
+          <!-- Генерируется JS: buildRegions() -->
+        </div>
+        <div class="field-error" id="err-regions">Выберите хотя бы один регион</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Ссылка на логотип</label>
+        <input class="field-input" id="logo-url" type="url"
+          placeholder="https://cdn.company.ru/logo.png">
+        <div class="field-hint">Прямая ссылка на изображение. Будет отображаться в карточке каталога</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         ШАГ 4: ИТОГ И ПОДТВЕРЖДЕНИЕ
+         Сводка + политика данных + отправка
+         ════════════════════════════════════════ -->
+    <div class="form-step" data-step="4" id="step-4">
+      <!-- Сводка данных -->
+      <div class="summary-card" id="summary-card">
+        <div class="sc-title">Ваши данные</div>
+        <div id="summary-rows">
+          <!-- Генерируется buildSummary() -->
+        </div>
+      </div>
+
+      <!-- Политика сбора данных -->
+      <div class="policy-box">
+        <div class="policy-ico">🔒</div>
+        <div class="policy-txt">
+          <strong>Мы собираем только открытые данные</strong> — такие, которые вы и так разместили бы на сайте или визитке.
+          Мы НЕ храним ИНН, банковские реквизиты, паспортные данные, прайс-листы и коммерческие тайны.
+          Ваши данные используются только для поиска партнёров и рекомендаций нейросети Рада.
+          <br><a href="#" onclick="openPolicy()" style="color:var(--gold)">
+            Спросить Раду о политике данных →
+          </a>
+        </div>
+      </div>
+
+      <!-- Согласие -->
+      <label class="agreement">
+        <input type="checkbox" id="agree-checkbox">
+        Я согласен(-на) с
+        <a href="#" onclick="openPolicy()">политикой обработки данных</a>
+        и подтверждаю, что предоставленная информация является открытой и публичной.
+      </label>
+
+      <div class="field-error" id="err-agree" style="margin-bottom:10px">
+        Необходимо принять условия для регистрации
+      </div>
+    </div>
+
+  </div><!-- /steps-container -->
+
+  <!-- Экран успеха -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-ico">✅</div>
+    <div class="success-title">Регистрация<br><em>принята!</em></div>
+    <div class="success-sub">
+      После проверки ваша компания появится в Цифровом каталоге MATRIX CORE.
+      Нейросеть Рада начнёт подбирать для вас партнёров автоматически.
+    </div>
+    <div class="success-btns">
+      <button class="btn-next" style="max-width:none;padding:13px 28px" onclick="location.href='/'">
+        🏠 На главную
+      </button>
+      <button class="btn-prev" onclick="resetForm()">
+        ↩ Новая запись
+      </button>
+    </div>
+  </div>
+
+  <!-- Навигация формы -->
+  <div class="form-nav" id="form-nav">
+    <button class="btn-prev" id="btn-prev" onclick="prevStep()" style="visibility:hidden">
+      ← Назад
+    </button>
+    <button class="btn-next" id="btn-next" onclick="nextStep()">
+      <span class="btn-spinner" id="btn-spinner"></span>
+      <span id="btn-next-txt">Далее →</span>
+    </button>
+  </div>
+
+</main>
+
+
+<!-- ══════════════════════════════════════════════════════
+     ПРАВАЯ ПАНЕЛЬ — ТЕЛЕФОН С ЧАТОМ РАДЫ
+     ══════════════════════════════════════════════════════ -->
+<aside class="right-panel">
+  <div class="rp-header">
+    <span class="rp-title">Рада · Помощник</span>
+    <span class="rp-live"><span class="rp-live-dot"></span>Online</span>
+  </div>
+
+  <div class="phone-stage" id="phone-stage">
+    <div class="iphone" id="iphone">
+      <div class="iscreen">
+
+        <!-- Прогресс подсказки -->
+        <div id="tip-prog" style="position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--neon),var(--gold));z-index:30;transition:width .1s linear"></div>
+
+        <!-- Status bar -->
+        <div class="sbar">
+          <span class="sbar-time" id="ph-time">09:41</span>
+          <div class="sbar-icons">
+            <div class="sbar-sig"><span></span><span></span><span></span><span></span></div>
+            <div class="sbar-batt"><div class="sbar-bfill"></div></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="d-island" id="d-island">
+          <div class="di-cam"></div>
+          <div class="di-info">
+            <div class="di-dot"></div>
+            <span class="di-txt" id="di-txt">Рада · Каталог</span>
+          </div>
+          <div class="di-mic"></div>
+        </div>
+
+        <!-- Чат Рады -->
+        <div class="chat-mode">
+          <div class="chat-header">
+            <div class="chat-ava">🤖</div>
+            <div>
+              <div class="chat-name">Рада · ИИ-Ассистент</div>
+              <div class="chat-status">● онлайн</div>
+            </div>
+            <button class="chat-toggle" onclick="toggleTips()">💡 Советы</button>
+          </div>
+
+          <!-- Карусель подсказок каталога -->
+          <div class="tip-carousel" id="tip-carousel">
+            <!-- Слайды генерируются JS: buildTipCarousel() -->
+            <div class="tip-dots" id="tip-dots"></div>
+          </div>
+
+          <!-- Сообщения чата -->
+          <div class="chat-msgs" id="chat-msgs">
+            <!-- Начальное сообщение Рады -->
+            <div class="cmsg bot">
+              <div class="cmsg-bbl">
+                Привет! Я Рада — ИИ-помощник MATRIX CORE 🤖<br><br>
+                Помогу вам правильно заполнить профиль в Цифровом каталоге. Задавайте любые вопросы!
+              </div>
+              <div class="cmsg-time">сейчас</div>
+            </div>
+          </div>
+
+          <!-- Быстрые вопросы -->
+          <div class="quick-btns" id="quick-btns">
+            <button class="qbtn gold" onclick="radaAsk('зачем')">Зачем регистрироваться?</button>
+            <button class="qbtn" onclick="radaAsk('данные')">Какие данные нужны?</button>
+            <button class="qbtn" onclick="radaAsk('политика')">Защита данных</button>
+            <button class="qbtn" onclick="radaAsk('сфера')">Как выбрать сферу?</button>
+          </div>
+
+          <!-- Поле ввода -->
+          <div class="chat-input-bar">
+            <input class="chat-inp" id="chat-inp" placeholder="Спросить Раду..." type="text">
+            <button class="chat-send" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Быстрые кнопки под телефоном -->
+  <div class="rp-quick">
+    <button class="rp-qbtn" onclick="location.href='/'">
+      <span class="rp-qbtn-ico">🏠</span>Главная
+    </button>
+    <button class="rp-qbtn" onclick="radaAsk('политика')">
+      <span class="rp-qbtn-ico">🔒</span>Данные
+    </button>
+    <button class="rp-qbtn" onclick="radaAsk('помощь')">
+      <span class="rp-qbtn-ico">💬</span>Помощь
+    </button>
+    <button class="rp-qbtn" onclick="radaAsk('зачем')">
+      <span class="rp-qbtn-ico">ℹ️</span>О каталоге
+    </button>
+  </div>
+</aside>
+
+
+<!-- ════════════════════════════════════════════════════════
+     МОДАЛЬНОЕ ОКНО: Полная политика данных
+     Открывается: openPolicy() / из ссылки в шаге 4
+     ════════════════════════════════════════════════════════ -->
+<div class="policy-modal" id="policy-modal" onclick="if(event.target===this) closePolicy()">
+  <div class="policy-modal-card">
+    <div class="pm-header">
+      <div class="pm-title">Политика <em>обработки данных</em></div>
+      <button class="pm-close" onclick="closePolicy()">✕</button>
+    </div>
+    <div class="pm-body">
+
+      <div class="pm-section">
+        <div class="pm-s-title">1. О чём этот документ</div>
+        <p class="pm-text">MATRIX CORE — экосистема, объединяющая заказчиков, строителей, продавцов и производителей.
+        Цифровой каталог — открытая база проверенных компаний для прямого взаимодействия без посредников.
+        Мы объясняем простыми словами, какую информацию собираем и почему ваши коммерческие тайны остаются под вашим контролем.</p>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">2. Что мы собираем</div>
+        <ul class="pm-list yes">
+          <li>Название компании, сайт</li>
+          <li>Контактное лицо, телефон, email</li>
+          <li>Сфера деятельности и специализация</li>
+          <li>Регионы работы, год основания</li>
+          <li>Количество сотрудников (диапазон)</li>
+          <li>Сертификаты и членства</li>
+          <li>Логотип (публичная ссылка)</li>
+        </ul>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">3. Что мы НЕ собираем</div>
+        <ul class="pm-list no">
+          <li>ИНН, ОГРН, банковские реквизиты</li>
+          <li>Паспортные данные</li>
+          <li>Коммерческие предложения и прайс-листы</li>
+          <li>Условия сделок и информация о доходах</li>
+          <li>Пароли (хранятся в защищённом сервисе аутентификации)</li>
+        </ul>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">4. Для чего используются данные</div>
+        <ul class="pm-list">
+          <li>Формирование публичной карточки в каталоге</li>
+          <li>Поиск и фильтрация партнёров по сфере, региону, специализации</li>
+          <li>Умные рекомендации нейросети Рада — без конфиденциальных данных</li>
+        </ul>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">5. Кто имеет доступ</div>
+        <p class="pm-text">Все посетители платформы видят карточку ровно в том объёме, что вы указали.
+        Администраторы — только для технической поддержки и модерации.
+        <strong style="color:var(--gold)">Мы не передаём данные третьим лицам, рекламным сетям и маркетинговым агентствам.</strong></p>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">6. Ваш контроль над данными</div>
+        <ul class="pm-list yes">
+          <li>Изменить данные — в любой момент в личном кабинете</li>
+          <li>Скрыть компанию из каталога — деактивировать профиль</li>
+          <li>Полное удаление — все данные стираются безвозвратно</li>
+        </ul>
+        <p class="pm-text" style="margin-top:8px">Личный кабинет: <strong style="color:var(--neon)">офис-онлайн.рф</strong></p>
+      </div>
+
+      <div class="pm-section">
+        <div class="pm-s-title">7. Обратная связь</div>
+        <p class="pm-text">📧 <strong style="color:var(--gold)">privacy@matrix-core.ru</strong><br>
+        Мы открыты к диалогу и готовы подробно разъяснить любые вопросы.</p>
+      </div>
+
+    </div>
+    <div class="pm-footer">
+      <span class="pm-version">Версия 1.0 · 12 марта 2026 г.</span>
+      <button class="pm-agree-btn" onclick="agreePolicy()">✓ Ознакомлен(-а)</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /workspace -->
+
+
+<!-- ════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 1: КОНФИГУРАЦИЯ
+   ══════════════════════════════════════════════════════════ */
+
+/* API_URL: замени на реальный endpoint */
+const API_URL = '/api/v1/partner-catalog/register';
+
+const TOTAL_STEPS = 4;
+
+/* ── Сферы деятельности ──
+   Добавить сферу: добавь объект в SPHERES
+   Поля: ico, name, desc, color, specs[]
+*/
+const SPHERES = [
+  {
+    id: 'construction',
+    ico: '🏗️',
+    name: 'Строительство',
+    desc: 'Подрядчики, застройщики, монтажники',
+    color: 'rgba(201,168,76,.15)',
+    specs: ['Каркасные дома','Монолитное строительство','Кровля','Фундамент','Фасады','Демонтаж','Промышленные объекты','Дорожное строительство','Инженерные сети','Ландшафт']
+  },
+  {
+    id: 'renovation',
+    ico: '🪛',
+    name: 'Ремонт и отделка',
+    desc: 'Интерьер, ремонт «под ключ»',
+    color: 'rgba(168,85,247,.12)',
+    specs: ['Черновая отделка','Чистовая отделка','Дизайн интерьера','Полы и потолки','Плиточные работы','Малярные работы','Сантехника','Электромонтаж','Умный дом','Мебель на заказ']
+  },
+  {
+    id: 'production',
+    ico: '🏭',
+    name: 'Производство',
+    desc: 'Производители материалов и оборудования',
+    color: 'rgba(239,68,68,.1)',
+    specs: ['Кирпич и блоки','Бетон и ЖБИ','Металлопрокат','Деревянные конструкции','Утеплители','Окна и стеклопакеты','Кровельные материалы','Напольные покрытия','Электрооборудование','Трубы и фитинги']
+  },
+  {
+    id: 'services',
+    ico: '🤝',
+    name: 'Услуги',
+    desc: 'Проектировщики, юристы, оценщики',
+    color: 'rgba(34,197,94,.1)',
+    specs: ['Проектирование','Геодезия','Строительная экспертиза','Юридические услуги','Ипотека и кредит','Страхование','Оценка недвижимости','Технадзор','Аренда техники','Логистика']
+  },
+  {
+    id: 'it',
+    ico: '💻',
+    name: 'IT и Технологии',
+    desc: 'Цифровые решения для строительства',
+    color: 'rgba(0,180,255,.1)',
+    specs: ['BIM-проектирование','CRM и ERP','Сайты и приложения','Умный дом / IoT','Дроны и аэросъёмка','Видеонаблюдение','3D-визуализация','VR/AR','Автоматизация','Облачные сервисы']
+  },
+  {
+    id: 'trade',
+    ico: '🛒',
+    name: 'Торговля',
+    desc: 'Поставщики и дистрибьюторы',
+    color: 'rgba(240,192,64,.1)',
+    specs: ['Стройматериалы оптом','Инструмент','Спецтехника','Краски и лаки','Сантехника','Электротовары','Отопление','Вентиляция','Крепёж','Химия для строительства']
+  },
+  {
+    id: 'logistics',
+    ico: '🚛',
+    name: 'Логистика',
+    desc: 'Перевозки, доставка, склад',
+    color: 'rgba(59,130,246,.1)',
+    specs: ['Грузоперевозки','Строительная техника','Кран-аренда','Складирование','Экспресс-доставка','Перевозка негабарита','Международная логистика','Курьерские услуги','Аутсорсинг склада','Таможня']
+  },
+];
+
+/* ── Регионы работы ──
+   Добавить регион: добавь объект { id, name, ico }
+*/
+const REGIONS = [
+  { id: 'msk',  name: 'Москва и область',    ico: '🏛️' },
+  { id: 'spb',  name: 'Санкт-Петербург',      ico: '🌊' },
+  { id: 'krd',  name: 'Краснодарский край',   ico: '☀️' },
+  { id: 'tat',  name: 'Татарстан',             ico: '🕌' },
+  { id: 'ural', name: 'Урал',                  ico: '⛰️' },
+  { id: 'sib',  name: 'Сибирь',                ico: '🌲' },
+  { id: 'nw',   name: 'Северо-Запад',          ico: '🧭' },
+  { id: 'volga',name: 'Поволжье',              ico: '🌾' },
+  { id: 'south',name: 'Юг России',             ico: '🌅' },
+  { id: 'rf',   name: 'Вся Россия',            ico: '🇷🇺' },
+];
+
+/* ── Ответы Рады по ключевым темам ──
+   Добавить тему: добавь ключ со строкой ответа
+*/
+const RADA_SCRIPT = {
+  'зачем': 'Цифровой каталог MATRIX CORE — это ваша бесплатная витрина в экосистеме. После регистрации вас смогут найти тысячи заказчиков, а нейросеть начнёт подбирать релевантных партнёров автоматически 🎯',
+  'данные': 'Мы собираем только то, что вы и так разместили бы на сайте: название, контакты, сферу работы и регион. Никаких ИНН, банковских данных или коммерческих тайн. Всё открыто и прозрачно 👌',
+  'политика': '🔒 Политика MATRIX CORE · v1.0 от 12.03.2026\n\n✅ МЫ СОБИРАЕМ только открытые данные:\n• Название, контакты, сайт\n• Сфера и специализация\n• Регион, год основания, сотрудники\n• Сертификаты и логотип\n\n❌ МЫ НЕ ХРАНИМ:\n• ИНН, ОГРН, банковские реквизиты\n• Паспортные данные\n• Прайс-листы и условия сделок\n• Информацию о доходах\n\n🎯 ДАННЫЕ ИСПОЛЬЗУЮТСЯ только для:\n• Вашей карточки в каталоге\n• Поиска и фильтрации партнёров\n• Умных рекомендаций Рады\n\n🔧 ВЫ УПРАВЛЯЕТЕ данными:\n• Изменить профиль — в любой момент\n• Скрыть из каталога — в личном кабинете\n• Полное удаление — безвозвратное\n\n📧 Вопросы: privacy@matrix-core.ru',
+  'сфера': 'Выбирайте ту сферу, которая лучше всего описывает вашу основную деятельность. Если вы и строите, и продаёте материалы — выберите то, что приносит больше выручки. Уточнения можно сделать на шаге 2 в специализации 💡',
+  'регион': 'Укажите все регионы, где вы реально работаете. Если работаете по всей России — выберите «Вся Россия». Точный регион поможет клиентам из вашего города найти вас первыми 📍',
+  'каталог': 'После модерации (обычно 24 часа) ваша карточка появится в каталоге. Рада начнёт анализировать ваш профиль и предлагать вас подходящим заказчикам. Это бесплатно 🚀',
+  'помощь': 'Я здесь, чтобы помочь вам заполнить анкету! Спросите меня что угодно о форме, о каталоге или о политике данных. А лучше — просто заполните форму, это займёт всего 3 минуты ⏱️',
+  'удалить': 'Конечно! В личном кабинете на офис-онлайн.рф есть раздел управления профилем. Там вы можете: скрыть компанию из каталога, изменить любые данные или полностью удалить профиль. После удаления данные стираются безвозвратно ✅',
+  'изменить': 'Все данные профиля можно изменить в любой момент в личном кабинете. Войдите на офис-онлайн.рф → Мой профиль → Цифровой каталог. Изменения вступают в силу сразу 🔧',
+  'модерация': 'После отправки формы наша команда проверяет данные в течение 24 часов. Проверяется корректность и соответствие нашим правилам. После одобрения карточка появляется в поиске 🕐',
+  'default': 'Хороший вопрос! Для точного ответа: 📧 support@matrix-core.ru или спросите меня подробнее. А пока — форма займёт всего 3 минуты!',
+};
+
+/* ── Подсказки карусели телефона ──
+   Добавить подсказку: добавь объект { badge, text }
+*/
+const PHONE_TIPS = [
+  { badge: '💡 Совет', text: '<strong>Выберите сферу точнее</strong> — это влияет на то, каким заказчикам вас покажет нейросеть Рада при подборе партнёров.' },
+  { badge: '🔒 Данные', text: 'Мы собираем <strong>только открытую информацию</strong> — контакты и сферу деятельности. ИНН, банковские данные и прайс-листы не запрашиваем.' },
+  { badge: '🚀 Результат', text: 'После регистрации ваша компания появится в каталоге. Рада начнёт <strong>автоматически предлагать вас</strong> подходящим заказчикам.' },
+  { badge: '📍 Регион', text: 'Укажите <strong>реальные регионы работы</strong>. Клиенты из вашего города найдут вас первыми в локальном поиске.' },
+  { badge: '⭐ Доверие', text: 'Компании с заполненными сертификатами и членствами в СРО получают <strong>значок проверенного партнёра</strong> в каталоге.' },
+  { badge: '🤖 Рада', text: 'Нейросеть Рада анализирует ваш профиль и предлагает релевантных партнёров <strong>в реальном времени</strong>. Это бесплатно.' },
+  { badge: '🔒 Конфиденциальность', text: 'ИНН, ОГРН, паспорт, прайс-листы — <strong>никогда не запрашиваем</strong>. Только открытые данные, как на визитке.' },
+  { badge: '🔧 Ваш контроль', text: 'В личном кабинете вы можете <strong>изменить, скрыть или удалить</strong> профиль в любой момент. Полная свобода.' },
+];
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 2: СОСТОЯНИЕ ФОРМЫ
+   ══════════════════════════════════════════════════════════ */
+const state = {
+  currentStep: 1,
+  selectedSphere: null,      // id выбранной сферы
+  selectedSpecs: [],          // массив id выбранных специализаций
+  selectedRegions: [],        // массив id выбранных регионов
+};
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 3: ПОСТРОЕНИЕ КАРТОЧЕК СФЕР (шаг 1)
+   ══════════════════════════════════════════════════════════ */
+function buildSphereCards() {
+  const grid = document.getElementById('sphere-grid');
+  grid.innerHTML = '';
+  SPHERES.forEach(sp => {
+    const card = document.createElement('div');
+    card.className = 'sphere-card' + (state.selectedSphere === sp.id ? ' selected' : '');
+    card.innerHTML = `
+      <div class="sphere-check">✓</div>
+      <div class="sphere-ico">${sp.ico}</div>
+      <div class="sphere-name">${sp.name}</div>
+      <div class="sphere-desc">${sp.desc}</div>`;
+    card.addEventListener('click', () => {
+      state.selectedSphere = sp.id;
+      document.querySelectorAll('.sphere-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('sphere-error-wrap').style.display = 'none';
+      // Рада реагирует на выбор
+      addBotMsg(`Отличный выбор! «${sp.name}» — на следующем шаге выберите конкретные специализации.`);
+      updateIsland(sp.ico + ' ' + sp.name);
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 4: ПОСТРОЕНИЕ СПЕЦИАЛИЗАЦИЙ (шаг 2)
+   Зависит от state.selectedSphere
+   ══════════════════════════════════════════════════════════ */
+function buildSpecItems() {
+  const grid = document.getElementById('spec-grid');
+  grid.innerHTML = '';
+  if (!state.selectedSphere) return;
+  const sphere = SPHERES.find(s => s.id === state.selectedSphere);
+  if (!sphere) return;
+  sphere.specs.forEach(spec => {
+    const item = document.createElement('div');
+    item.className = 'spec-item' + (state.selectedSpecs.includes(spec) ? ' selected' : '');
+    item.innerHTML = `
+      <div class="spec-cb">${state.selectedSpecs.includes(spec) ? '✓' : ''}</div>
+      <span class="spec-txt">${spec}</span>`;
+    item.addEventListener('click', () => {
+      const idx = state.selectedSpecs.indexOf(spec);
+      if (idx === -1) {
+        state.selectedSpecs.push(spec);
+        item.classList.add('selected');
+        item.querySelector('.spec-cb').textContent = '✓';
+      } else {
+        state.selectedSpecs.splice(idx, 1);
+        item.classList.remove('selected');
+        item.querySelector('.spec-cb').textContent = '';
+      }
+    });
+    grid.appendChild(item);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 5: ПОСТРОЕНИЕ РЕГИОНОВ (шаг 3)
+   ══════════════════════════════════════════════════════════ */
+function buildRegions() {
+  const grid = document.getElementById('regions-grid');
+  if (grid.children.length > 0) return; // уже построено
+  REGIONS.forEach(r => {
+    const item = document.createElement('div');
+    item.className = 'region-item' + (state.selectedRegions.includes(r.id) ? ' selected' : '');
+    item.innerHTML = `
+      <div class="region-cb">${state.selectedRegions.includes(r.id) ? '✓' : '○'}</div>
+      <span class="region-txt">${r.ico} ${r.name}</span>`;
+    item.addEventListener('click', () => {
+      const idx = state.selectedRegions.indexOf(r.id);
+      const cb = item.querySelector('.region-cb');
+      if (idx === -1) {
+        state.selectedRegions.push(r.id);
+        item.classList.add('selected');
+        cb.textContent = '✓';
+      } else {
+        state.selectedRegions.splice(idx, 1);
+        item.classList.remove('selected');
+        cb.textContent = '○';
+      }
+      document.getElementById('err-regions').classList.remove('show');
+    });
+    grid.appendChild(item);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 6: КАРУСЕЛЬ ПОДСКАЗОК В ТЕЛЕФОНЕ
+   ══════════════════════════════════════════════════════════ */
+let tipCur = 0, tipProgVal = 0, tipProgTimer = null;
+const TIP_INTERVAL = 6000;
+let tipsVisible = true;
+
+function buildTipCarousel() {
+  const car  = document.getElementById('tip-carousel');
+  const dots = document.getElementById('tip-dots');
+
+  // Слайды
+  const slidesWrap = document.createElement('div');
+  PHONE_TIPS.forEach((t, i) => {
+    const sl = document.createElement('div');
+    sl.className = 'tip-slide' + (i === 0 ? ' active' : '');
+    sl.id = 'tip-sl-' + i;
+    sl.innerHTML = `
+      <div class="tip-badge"><span class="tip-badge-dot"></span>${t.badge}</div>
+      <div class="tip-text">${t.text}</div>`;
+    slidesWrap.appendChild(sl);
+  });
+  car.insertBefore(slidesWrap, dots);
+
+  // Точки
+  PHONE_TIPS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'tip-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTip(i));
+    dots.appendChild(d);
+  });
+
+  startTipCarousel();
+}
+
+function goTip(n) {
+  const prev = document.getElementById('tip-sl-' + tipCur);
+  const dots  = document.querySelectorAll('.tip-dot');
+  if (prev) prev.classList.remove('active');
+  dots[tipCur]?.classList.remove('active');
+  tipCur = (n + PHONE_TIPS.length) % PHONE_TIPS.length;
+  const next = document.getElementById('tip-sl-' + tipCur);
+  if (next) next.classList.add('active');
+  dots[tipCur]?.classList.add('active');
+  tipProgVal = 0;
+  resetTipProg();
+}
+
+function startTipCarousel() { resetTipProg(); }
+
+function resetTipProg() {
+  clearInterval(tipProgTimer);
+  tipProgVal = 0;
+  tipProgTimer = setInterval(() => {
+    tipProgVal += 100 / (TIP_INTERVAL / 100);
+    const bar = document.getElementById('tip-prog');
+    if (bar) bar.style.width = tipProgVal + '%';
+    if (tipProgVal >= 100) goTip(tipCur + 1);
+  }, 100);
+}
+
+function toggleTips() {
+  const car = document.getElementById('tip-carousel');
+  tipsVisible = !tipsVisible;
+  car.style.display = tipsVisible ? '' : 'none';
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 7: ЛОГИКА ШАГОВ КАРУСЕЛИ ФОРМ
+   ══════════════════════════════════════════════════════════ */
+const STEP_TITLES = [
+  null,
+  { t: 'Выберите <em>сферу деятельности</em>', s: 'Это определит, как система классифицирует вас в каталоге и какие партнёры вас найдут' },
+  { t: 'Уточните <em>специализацию</em>',      s: 'Отметьте все направления — это сделает ваш профиль точнее для нейросети' },
+  { t: 'Контакты и <em>регион работы</em>',    s: 'Только открытые данные — то, что вы и так разместили бы на сайте' },
+  { t: 'Проверьте и <em>подтвердите</em>',     s: 'Проверьте данные перед отправкой — после регистрации их можно изменить в личном кабинете' },
+];
+
+const STEP_RADA = [
+  null,
+  'Выберите сферу — это первый шаг к правильной классификации в каталоге. Не уверены? Спросите меня!',
+  'Отлично! Теперь выберите специализации. Чем точнее — тем лучше вас найдут заказчики 🎯',
+  'Почти готово! Заполните контакты. Мы собираем только то, что вы и так разместили бы на сайте 🔒',
+  'Финальный шаг! Проверьте данные и ознакомьтесь с политикой конфиденциальности.',
+];
+
+function goStep(n) {
+  if (n < 1 || n > TOTAL_STEPS) return;
+  // Анимация ухода текущего
+  const cur = document.querySelector('.form-step.active');
+  if (cur) {
+    cur.classList.add('exit');
+    setTimeout(() => cur.classList.remove('exit','active'), 350);
+  }
+  // Показ нового
+  setTimeout(() => {
+    const next = document.querySelector(`[data-step="${n}"]`);
+    if (next) next.classList.add('active');
+    state.currentStep = n;
+    updateUI();
+  }, 80);
+}
+
+function nextStep() {
+  if (!validateStep(state.currentStep)) return;
+  if (state.currentStep === TOTAL_STEPS) { submitForm(); return; }
+  // Подготовка следующего шага
+  if (state.currentStep === 1) buildSpecItems();
+  if (state.currentStep === 2) buildRegions();
+  if (state.currentStep === 3) buildSummary();
+  goStep(state.currentStep + 1);
+}
+function prevStep() {
+  if (state.currentStep > 1) goStep(state.currentStep - 1);
+}
+
+function updateUI() {
+  const s = state.currentStep;
+  // Заголовок
+  if (STEP_TITLES[s]) {
+    document.getElementById('form-title').innerHTML = STEP_TITLES[s].t;
+    document.getElementById('form-sub').textContent = STEP_TITLES[s].s;
+  }
+  document.getElementById('sc-cur').textContent = s;
+  // Кнопка Назад
+  document.getElementById('btn-prev').style.visibility = s > 1 ? 'visible' : 'hidden';
+  // Кнопка Далее
+  document.getElementById('btn-next-txt').textContent = s === TOTAL_STEPS ? 'Зарегистрироваться ✓' : 'Далее →';
+  // Прогресс
+  const pct = Math.round((s / TOTAL_STEPS) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  // Шаги левой панели
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const si = document.getElementById('si-' + i);
+    const sn = document.getElementById('sn-' + i);
+    si.classList.toggle('active', i === s);
+    si.classList.toggle('done', i < s);
+    sn.textContent = i < s ? '✓' : i;
+  }
+  // Рада комментирует переход
+  if (STEP_RADA[s]) setTimeout(() => addBotMsg(STEP_RADA[s]), 700);
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 8: ВАЛИДАЦИЯ ШАГОВ
+   ══════════════════════════════════════════════════════════ */
+function validateStep(n) {
+  if (n === 1) {
+    if (!state.selectedSphere) {
+      document.getElementById('sphere-error-wrap').style.display = '';
+      return false;
+    }
+    return true;
+  }
+  if (n === 3) {
+    let ok = true;
+    const name = document.getElementById('company-name').value.trim();
+    const phone = document.getElementById('contact-phone').value.trim();
+    const email = document.getElementById('contact-email').value.trim();
+    if (!name) { document.getElementById('err-company').classList.add('show'); ok = false; }
+    else        { document.getElementById('err-company').classList.remove('show'); }
+    if (!phone || phone.replace(/\D/g,'').length < 10) { document.getElementById('err-phone').classList.add('show'); ok = false; }
+    else { document.getElementById('err-phone').classList.remove('show'); }
+    if (!email || !email.includes('@')) { document.getElementById('err-email').classList.add('show'); ok = false; }
+    else { document.getElementById('err-email').classList.remove('show'); }
+    if (state.selectedRegions.length === 0) { document.getElementById('err-regions').classList.add('show'); ok = false; }
+    else { document.getElementById('err-regions').classList.remove('show'); }
+    return ok;
+  }
+  if (n === 4) {
+    if (!document.getElementById('agree-checkbox').checked) {
+      document.getElementById('err-agree').style.display = 'block';
+      return false;
+    }
+    document.getElementById('err-agree').style.display = 'none';
+    return true;
+  }
+  return true;
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 9: СВОДКА (шаг 4)
+   ══════════════════════════════════════════════════════════ */
+function buildSummary() {
+  const sphere = SPHERES.find(s => s.id === state.selectedSphere);
+  const regionNames = state.selectedRegions.map(id => REGIONS.find(r => r.id === id)?.name || id);
+  const rows = [
+    { k: 'Компания',    v: document.getElementById('company-name').value || '—', cls: 'gold' },
+    { k: 'Сфера',       v: sphere ? sphere.ico + ' ' + sphere.name : '—' },
+    { k: 'Телефон',     v: document.getElementById('contact-phone').value || '—' },
+    { k: 'Email',       v: document.getElementById('contact-email').value || '—' },
+    { k: 'Специализации', v: state.selectedSpecs, tags: true },
+    { k: 'Регионы',     v: regionNames, tags: true, blue: true },
+    { k: 'Сотрудников', v: document.getElementById('employees').value || 'Не указано' },
+  ];
+  const wrap = document.getElementById('summary-rows');
+  wrap.innerHTML = rows.map(r => {
+    let val = '';
+    if (r.tags && Array.isArray(r.v) && r.v.length) {
+      val = `<div class="sc-val tags">${r.v.map(t => `<span class="sc-tag${r.blue?' blue':''}">${t}</span>`).join('')}</div>`;
+    } else if (r.tags) {
+      val = `<div class="sc-val">—</div>`;
+    } else {
+      val = `<div class="sc-val${r.cls?' '+r.cls:''}">${r.v}</div>`;
+    }
+    return `<div class="sc-row"><div class="sc-key">${r.k}</div>${val}</div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 10: ОТПРАВКА ФОРМЫ
+   Замени имитацию на реальный fetch('/api/...')
+   ══════════════════════════════════════════════════════════ */
+function submitForm() {
+  const btn = document.getElementById('btn-next');
+  const spinner = document.getElementById('btn-spinner');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+
+  // Собираем JSON
+  const payload = {
+    company_name:    document.getElementById('company-name').value.trim(),
+    contact_person:  document.getElementById('contact-person').value.trim(),
+    contact_phone:   document.getElementById('contact-phone').value.trim(),
+    contact_email:   document.getElementById('contact-email').value.trim(),
+    website:         document.getElementById('website').value.trim(),
+    logo_url:        document.getElementById('logo-url').value.trim(),
+    business_sphere: state.selectedSphere,
+    specialization:  [
+      ...state.selectedSpecs,
+      ...document.getElementById('spec-custom').value.split(',').map(s=>s.trim()).filter(Boolean)
+    ],
+    region:          state.selectedRegions,
+    year_founded:    parseInt(document.getElementById('year-founded').value) || null,
+    employees_count: document.getElementById('employees').value,
+    certifications:  document.getElementById('certs').value.trim(),
+  };
+
+  // ── ЗДЕСЬ РЕАЛЬНЫЙ API ──
+  // Замени setTimeout на:
+  // fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })
+  //   .then(r => { if(r.status===201) showSuccess(); else showError(); })
+  //   .catch(() => showError());
+
+  setTimeout(() => {
+    // Имитация успешного ответа сервера (201 Created)
+    btn.disabled = false; spinner.style.display = 'none';
+    showSuccess();
+  }, 2000);
+}
+
+function showSuccess() {
+  document.getElementById('success-screen').classList.add('show');
+  document.getElementById('form-nav').style.display = 'none';
+  addBotMsg('🎉 Регистрация принята! Ваша карточка появится в каталоге после модерации (обычно 24 часа). Добро пожаловать в MATRIX CORE!');
+  updateIsland('✅ Зарегистрировано!');
+}
+
+function resetForm() {
+  state.currentStep = 1;
+  state.selectedSphere = null;
+  state.selectedSpecs = [];
+  state.selectedRegions = [];
+  document.getElementById('success-screen').classList.remove('show');
+  document.getElementById('form-nav').style.display = '';
+  buildSphereCards();
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  document.querySelector('[data-step="1"]').classList.add('active');
+  updateUI();
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 11: ЧАТ РАДЫ
+   ══════════════════════════════════════════════════════════ */
+function addBotMsg(txt) {
+  const msgs = document.getElementById('chat-msgs');
+  // Typing indicator
+  const typer = document.createElement('div');
+  typer.className = 'typing';
+  typer.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(typer);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    typer.remove();
+    const m = document.createElement('div');
+    m.className = 'cmsg bot';
+    m.innerHTML = `<div class="cmsg-bbl">${txt.replace(/\n/g,'<br>')}</div><div class="cmsg-time">сейчас</div>`;
+    msgs.appendChild(m);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 800 + Math.random() * 500);
+}
+
+function addUserMsg(txt) {
+  const msgs = document.getElementById('chat-msgs');
+  const m = document.createElement('div');
+  m.className = 'cmsg user';
+  m.innerHTML = `<div class="cmsg-bbl">${txt}</div><div class="cmsg-time">сейчас</div>`;
+  msgs.appendChild(m);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function radaAsk(key) {
+  const reply = RADA_SCRIPT[key] || RADA_SCRIPT['default'];
+  addBotMsg(reply);
+  updateIsland('🤖 ' + key);
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  addUserMsg(txt);
+  inp.value = '';
+  // Простой матчинг по ключевым словам
+  const lk = txt.toLowerCase();
+  let reply = RADA_SCRIPT['default'];
+  if (lk.includes('данн') || lk.includes('инн') || lk.includes('конфид')) reply = RADA_SCRIPT['данные'];
+  else if (lk.includes('политик') || lk.includes('защит') || lk.includes('безопасн')) reply = RADA_SCRIPT['политика'];
+  else if (lk.includes('сфер') || lk.includes('категор')) reply = RADA_SCRIPT['сфера'];
+  else if (lk.includes('регион') || lk.includes('город') || lk.includes('где')) reply = RADA_SCRIPT['регион'];
+  else if (lk.includes('зачем') || lk.includes('для чего') || lk.includes('польз')) reply = RADA_SCRIPT['зачем'];
+  else if (lk.includes('каталог') || lk.includes('регистр') || lk.includes('появ')) reply = RADA_SCRIPT['каталог'];
+  addBotMsg(reply);
+}
+
+document.getElementById('chat-inp').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 12: DYNAMIC ISLAND
+   ══════════════════════════════════════════════════════════ */
+function updateIsland(txt) {
+  const isl = document.getElementById('d-island');
+  const tx  = document.getElementById('di-txt');
+  if (!isl || !tx) return;
+  isl.classList.add('wide');
+  tx.textContent = txt;
+  clearTimeout(isl._t);
+  isl._t = setTimeout(() => isl.classList.remove('wide'), 3500);
+}
+
+/* Часы в телефоне */
+function startClock() {
+  function tick() {
+    const d = new Date();
+    const t = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+    const el = document.getElementById('ph-time');
+    if (el) el.textContent = t;
+  }
+  tick(); setInterval(tick, 15000);
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 13: АНИМАЦИЯ СЧЁТЧИКОВ
+   ══════════════════════════════════════════════════════════ */
+function animN(id, v) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let s = 0, steps = 22;
+  const iv = setInterval(() => {
+    s++;
+    el.textContent = Math.round(v * (s / steps)).toLocaleString('ru');
+    if (s >= steps) clearInterval(iv);
+  }, 30);
+}
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 14: THREE.JS — 3D ФОН
+   ══════════════════════════════════════════════════════════ */
+(function initThree() {
+  if (typeof THREE === 'undefined') return;
+  const canvas = document.getElementById('bg-canvas');
+  const R = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  R.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  R.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const cam   = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 300);
+  cam.position.z = 30;
+  function resize() { R.setSize(innerWidth,innerHeight); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }
+  resize(); window.addEventListener('resize', resize, {passive:true});
+
+  scene.add(new THREE.AmbientLight(0xfff0cc, .1));
+  const kl = new THREE.PointLight(0xc9a84c, 1.5, 55);
+  kl.position.set(12, 10, 8); scene.add(kl);
+  scene.add(Object.assign(new THREE.PointLight(0x00b4ff,.28,40),{position:new THREE.Vector3(-10,-5,5)}));
+
+  const mG = new THREE.MeshStandardMaterial({color:0xc9a84c,metalness:.95,roughness:.08,emissive:0xc9a84c,emissiveIntensity:.04});
+  const mB = new THREE.MeshStandardMaterial({color:0x00b4ff,metalness:.85,roughness:.14,emissive:0x00b4ff,emissiveIntensity:.04});
+
+  const ball = new THREE.Group();
+  ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(7,2),
+    new THREE.MeshBasicMaterial({color:0xc9a84c,wireframe:true,transparent:true,opacity:.045})));
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4,1),mG);
+  ball.add(core);
+
+  const ng = new THREE.Group();
+  const geos = [new THREE.TetrahedronGeometry(.2,0),new THREE.OctahedronGeometry(.17,0),new THREE.BoxGeometry(.2,.2,.2)];
+  for(let i=0;i<32;i++){
+    const th=Math.acos(1-2*(i+.5)/32),ph=Math.PI*(1+Math.sqrt(5))*i;
+    const r=7*(.4+Math.random()*.5);
+    const m=new THREE.Mesh(geos[i%3],i%2?mG:mB);
+    m.position.set(r*Math.sin(th)*Math.cos(ph),r*Math.sin(th)*Math.sin(ph),r*Math.cos(th));
+    m.userData.phase=Math.random()*6.28;
+    ng.add(m);
+  }
+  ball.add(ng); scene.add(ball);
+
+  [new THREE.TorusGeometry(7*.95,.013,8,100),new THREE.TorusGeometry(7*.72,.01,8,100)].forEach((g,i)=>{
+    const t=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:i?0x00b4ff:0xc9a84c,transparent:true,opacity:.08}));
+    t.rotation.x=i?Math.PI/1.6:Math.PI/2.3; if(i)t.rotation.y=.4; scene.add(t);
+  });
+
+  const pa=new Float32Array(240*3);
+  for(let i=0;i<240;i++){pa[i*3]=(Math.random()-.5)*65;pa[i*3+1]=(Math.random()-.5)*50;pa[i*3+2]=(Math.random()-.5)*50;}
+  scene.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pa,3)),
+    new THREE.PointsMaterial({color:0xc9a84c,size:.04,transparent:true,opacity:.1})));
+
+  let mx=0,my=0,t=0;
+  window.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2},{passive:true});
+
+  (function loop(){
+    requestAnimationFrame(loop); t+=.003;
+    ball.rotation.y=t*.09+mx*.05; ball.rotation.x=Math.sin(t*.18)*.04-my*.04;
+    ball.position.y=Math.sin(t*.28)*.2;
+    core.rotation.y=t*.55; core.rotation.x=t*.38;
+    ng.children.forEach((n,i)=>{n.rotation.y=t*(.25+i*.013);n.scale.setScalar(1+Math.sin(t*.8+n.userData.phase)*.1);});
+    kl.position.x=Math.sin(t*.3)*12; kl.position.z=Math.cos(t*.3)*9;
+    R.render(scene,cam);
+  })();
+})();
+
+/* ══════════════════════════════════════════════════════════
+   JS БЛОК 15: ИНИЦИАЛИЗАЦИЯ
+   ══════════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  buildSphereCards();
+  buildTipCarousel();
+  startClock();
+  updateUI();
+
+  // Счётчики каталога
+  setTimeout(() => {
+    animN('cnt1', Math.floor(Math.random() * 400 + 1200));
+    animN('cnt3', Math.floor(Math.random() * 10 + 62));
+  }, 600);
+
+  // Масштаб телефона
+  function scalePhone() {
+    const stage = document.getElementById('phone-stage');
+    const phone = document.getElementById('iphone');
+    if (!stage || !phone) return;
+    const sh = stage.clientHeight - 16;
+    const sw = stage.clientWidth - 16;
+    const scale = Math.min(sh / 600, sw / 290, 1);
+    phone.style.transform = `scale(${scale})`;
+    phone.style.transformOrigin = 'center top';
+  }
+  scalePhone();
+  window.addEventListener('resize', scalePhone, {passive:true});
+});
+
+/* ════════════════════════════════════════════════════════════════
+   JS БЛОК 16: МОДАЛЬНОЕ ОКНО ПОЛИТИКИ ДАННЫХ
+   openPolicy() — открыть, closePolicy() — закрыть
+   agreePolicy() — принять согласие и закрыть
+   ════════════════════════════════════════════════════════════════ */
+function openPolicy() {
+  document.getElementById('policy-modal').classList.add('open');
+  addBotMsg(RADA_SCRIPT['политика']);
+}
+function closePolicy() {
+  document.getElementById('policy-modal').classList.remove('open');
+}
+function agreePolicy() {
+  document.getElementById('agree-checkbox').checked = true;
+  document.getElementById('err-agree').style.display = 'none';
+  closePolicy();
+  addBotMsg('Отлично! Вы ознакомились с политикой данных ✅ Теперь нажмите «Зарегистрироваться» — это последний шаг!');
+}
+// Закрытие по Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePolicy(); });
+
+</script>
+
+</body>
+</html>

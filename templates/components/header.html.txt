@@ -1,0 +1,459 @@
+<!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     КОМПОНЕНТ: ШАПКА САЙТА (Deep Sky Theme)
+     Данные: config/navigation.json
+     Кнопки: Вход в систему, Каталог, Презентация, Поиск
+     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+<header class="mc-header" role="banner">
+    <div class="mc-header-glow" aria-hidden="true"></div>
+
+    <!-- Логотип-карусель -->
+    <div class="mc-logo-carousel" id="logoCarousel" role="img" aria-label="Дома-Цены.РФ — перейти на главную">
+        {% for slide in navigation.header.logo.slides %}
+        <div class="logo-slide {% if loop.first %}active{% endif %}">{{ slide | safe }}</div>
+        {% endfor %}
+    </div>
+
+    <!-- Десктопные кнопки -->
+    <nav class="mc-actions" role="navigation" aria-label="Навигация">
+        {% for action in navigation.header.actions %}
+        <a href="{{ action.url }}" class="{{ action.class }}" id="btn-{{ action.id }}" {% if action.icon %}data-icon="{{ action.icon }}"{% endif %}>
+            {% if action.icon == 'login' %}
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            {% elif action.icon == 'catalog' %}
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            {% elif action.icon == 'presentation' %}
+            <svg viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
+            {% endif %}
+            {{ action.text }}
+        </a>
+        {% endfor %}
+
+        <!-- Кнопка поиска (открывает оверлей) -->
+        <button class="mc-button" id="btn-search" type="button" aria-label="Открыть поиск" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Поиск
+        </button>
+    </nav>
+
+    <!-- Бургер-иконка -->
+    <div class="burger-menu" id="burger" role="button" tabindex="0" aria-label="Открыть мобильное меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </div>
+</header>
+
+<!-- Поисковый оверлей -->
+<div class="search-overlay" id="searchOverlay" role="search" aria-label="Поиск">
+    <div class="search-inner">
+        <div class="search-wrapper">
+            <input type="search" class="search-input" id="headerSearch"
+                   placeholder="{{ navigation.header.search.placeholder }}"
+                   aria-label="Поиск по сайту" autocomplete="off">
+            {% if navigation.header.search.voice_enabled %}
+            <button class="search-voice" id="voiceBtn" aria-label="Голосовой поиск">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+            </button>
+            {% endif %}
+        </div>
+        <button class="search-close" id="searchClose" type="button">✕ Закрыть</button>
+    </div>
+</div>
+
+<!-- Мобильное меню -->
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Мобильное меню">
+    {% for action in navigation.mobile_menu.actions %}
+    <a href="{{ action.url }}" class="{{ action.class }}">{{ action.text }}</a>
+    {% endfor %}
+    <div class="mobile-search">
+        <div class="search-wrapper">
+            <input type="search" class="search-input" placeholder="{{ navigation.mobile_menu.search_placeholder }}" aria-label="Поиск">
+            <button class="search-voice" aria-label="Голосовой поиск">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Стили (полностью из тестового файла) -->
+<style>
+    :root {
+        --hdr-bg: #080c14;
+        --hdr-bg2: #0d1422;
+        --hdr-border: rgba(0,180,255,0.22);
+        --neon: #00b4ff;
+        --neon-glow: rgba(0,180,255,0.35);
+        --neon-dim: rgba(0,180,255,0.10);
+        --gold: #f0c040;
+        --gold-dark: #b88c10;
+        --gold-glow: rgba(240,192,64,0.38);
+        --gold-dim: rgba(240,192,64,0.12);
+        --txt-hi: #e8f4ff;
+        --txt-mid: #6a9cbe;
+        --sans: 'DM Sans', sans-serif;
+        --serif: 'Cormorant Garamond', serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--sans); background: #080c14; color: var(--txt-hi); min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+
+    .mc-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        height: 68px;
+        background: linear-gradient(90deg, #080c14 0%, #0d1422 55%, #080f1e 100%);
+        border-bottom: 1px solid var(--hdr-border);
+        box-shadow: 0 8px 48px rgba(0,0,0,0.7), 0 1px 0 rgba(0,180,255,0.06);
+        gap: 20px;
+        isolation: isolate;
+    }
+    .mc-header-glow {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent 0%, var(--neon) 20%, #60d0ff 38%, var(--gold) 55%, #60d0ff 72%, var(--neon) 85%, transparent 100%);
+        opacity: 0.8;
+        pointer-events: none;
+        animation: glowPulse 4s ease-in-out infinite;
+    }
+    @keyframes glowPulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1.0; } }
+
+    .mc-logo-carousel {
+        position: relative;
+        width: 268px;
+        height: 48px;
+        cursor: pointer;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    .mc-logo-carousel::before {
+        content: '🏠';
+        position: absolute;
+        left: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.45rem;
+        z-index: 2;
+        filter: drop-shadow(0 0 8px rgba(0,180,255,0.55));
+        pointer-events: none;
+    }
+    .logo-slide {
+        position: absolute;
+        left: 44px;
+        top: 0; right: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        font-family: var(--serif);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+        pointer-events: none;
+    }
+    .logo-slide.active {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+    .logo-slide .tld { color: var(--neon); font-weight: 400; font-size: 1rem; text-shadow: 0 0 10px var(--neon-glow); margin-left: 1px; }
+
+    .mc-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        justify-content: flex-end;
+    }
+    .mc-button {
+        position: relative;
+        background: transparent;
+        color: #a8d8f0;
+        border: 1.5px solid rgba(0,180,255,0.45);
+        padding: 8px 20px;
+        border-radius: 6px;
+        font-family: var(--sans);
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.18s, background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+        text-decoration: none;
+        overflow: hidden;
+    }
+    .mc-button::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 55%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0,200,255,0.07), transparent);
+        transition: left 0.5s ease;
+        pointer-events: none;
+    }
+    .mc-button:hover::before { left: 160%; }
+    .mc-button:hover {
+        color: #fff;
+        border-color: var(--neon);
+        background: rgba(0,180,255,0.07);
+        box-shadow: 0 0 16px var(--neon-glow), 0 0 4px var(--neon-glow);
+        transform: translateY(-1px);
+    }
+    .mc-button--gold {
+        background: linear-gradient(135deg, #f0c040 0%, #c88000 100%);
+        color: #1a0800;
+        border: 1.5px solid rgba(240,192,64,0.9);
+        font-weight: 700;
+        box-shadow: 0 3px 16px var(--gold-glow);
+    }
+    .mc-button--gold::before { background: linear-gradient(90deg, transparent, rgba(255,255,220,0.15), transparent); }
+    .mc-button--gold:hover {
+        background: linear-gradient(135deg, #ffe060 0%, #e09000 100%);
+        color: #000;
+        border-color: #ffe060;
+        box-shadow: 0 0 24px var(--gold-glow), 0 4px 20px rgba(200,140,0,0.5);
+        transform: translateY(-2px);
+    }
+    .mc-button--fill {
+        background: linear-gradient(135deg, #0090d4 0%, #004e96 100%);
+        color: #fff;
+        border: 1.5px solid rgba(0,180,255,0.75);
+        box-shadow: 0 3px 14px rgba(0,100,200,0.4);
+    }
+    .mc-button--fill:hover {
+        background: linear-gradient(135deg, #20b0f0 0%, #0068c0 100%);
+        box-shadow: 0 0 22px rgba(0,180,255,0.55), 0 4px 20px rgba(0,100,200,0.5);
+        transform: translateY(-2px);
+    }
+    .mc-button svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    .search-overlay {
+        position: fixed;
+        top: 68px; left: 0; right: 0;
+        background: rgba(6,9,18,0.97);
+        border-bottom: 1px solid var(--hdr-border);
+        padding: 22px 28px;
+        opacity: 0;
+        transform: translateY(-6px);
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 999;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        box-shadow: 0 20px 70px rgba(0,0,0,0.75);
+    }
+    .search-overlay.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+    }
+    .search-inner {
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .search-wrapper {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        background: rgba(255,255,255,0.04);
+        border: 1.5px solid rgba(0,180,255,0.35);
+        border-radius: 8px;
+        padding: 5px 8px 5px 18px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-wrapper:focus-within {
+        border-color: var(--neon);
+        box-shadow: 0 0 0 3px var(--neon-dim), 0 0 24px var(--neon-glow);
+    }
+    .search-input {
+        flex: 1;
+        border: none; outline: none;
+        background: transparent;
+        font-family: var(--sans);
+        font-size: 1rem;
+        color: var(--txt-hi);
+        padding: 9px 0;
+    }
+    .search-input::placeholder { color: var(--txt-mid); }
+    .search-voice {
+        background: none; border: none;
+        cursor: pointer; padding: 8px;
+        display: flex; align-items: center;
+        color: var(--txt-mid);
+        border-radius: 6px;
+        transition: color 0.2s, background 0.2s;
+    }
+    .search-voice:hover { color: var(--neon); background: var(--neon-dim); }
+    .search-voice svg { width: 20px; height: 20px; fill: currentColor; }
+    .search-close {
+        background: transparent;
+        border: 1.5px solid rgba(100,160,200,0.25);
+        color: var(--txt-mid);
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-family: var(--sans);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 0.2s, color 0.2s;
+    }
+    .search-close:hover { border-color: var(--neon); color: var(--neon); }
+
+    .burger-menu {
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 28px; height: 19px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .burger-menu span {
+        display: block; height: 2.5px; width: 100%;
+        background: var(--neon);
+        border-radius: 2px;
+        transition: 0.28s;
+        box-shadow: 0 0 6px var(--neon-glow);
+    }
+    .burger-menu.is-open span:nth-child(1) { transform: translateY(8.25px) rotate(45deg); }
+    .burger-menu.is-open span:nth-child(2) { opacity: 0; }
+    .burger-menu.is-open span:nth-child(3) { transform: translateY(-8.25px) rotate(-45deg); }
+
+    .mobile-menu {
+        position: fixed;
+        top: 68px; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(160deg, #050810 0%, #0a1220 100%);
+        border-top: 1px solid var(--hdr-border);
+        padding: 28px 22px;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+        overflow-y: auto;
+        z-index: 998;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu .mc-button {
+        width: 100%; justify-content: center;
+        margin-bottom: 12px;
+        padding: 14px 20px;
+        font-size: 0.95rem;
+        border-radius: 8px;
+    }
+    .mobile-search { margin-top: 24px; }
+    .mobile-search .search-wrapper { width: 100%; border-radius: 8px; }
+
+    @media (max-width: 1000px) {
+        .mc-actions  { display: none; }
+        .burger-menu { display: flex; }
+    }
+    @media (max-width: 640px) {
+        .mc-header        { padding: 0 16px; }
+        .mc-logo-carousel { width: 210px; }
+        .logo-slide       { font-size: 1.05rem; }
+        .search-overlay   { padding: 16px; }
+    }
+</style>
+
+<!-- Глобальная переменная для URL поиска -->
+<script>
+window.SEARCH_URL = "{{ navigation.header.search.results_url }}";
+</script>
+
+<!-- Скрипты для карусели логотипов, поиска, бургера и голосового ввода -->
+<script>
+    (function() {
+        // Карусель логотипов
+        const slides = document.querySelectorAll('.logo-slide');
+        let cur = 0;
+        if (slides.length > 1) {
+            setInterval(() => {
+                slides[cur].classList.remove('active');
+                cur = (cur + 1) % slides.length;
+                slides[cur].classList.add('active');
+            }, 3500);
+        }
+        // Клик на логотип → главная
+        const logoEl = document.getElementById('logoCarousel');
+        if (logoEl) logoEl.addEventListener('click', () => window.location.href = '/');
+
+        // Бургер
+        const burger = document.getElementById('burger');
+        const mmenu  = document.getElementById('mobileMenu');
+        function toggleMobile(state) {
+            const open = state === undefined ? !mmenu.classList.contains('open') : state;
+            mmenu.classList.toggle('open', open);
+            burger.classList.toggle('is-open', open);
+            burger.setAttribute('aria-expanded', String(open));
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+        if (burger && mmenu) {
+            burger.addEventListener('click', () => toggleMobile());
+            document.addEventListener('click', e => {
+                if (mmenu.classList.contains('open') && !mmenu.contains(e.target) && !burger.contains(e.target)) {
+                    toggleMobile(false);
+                }
+            });
+            document.querySelectorAll('.mobile-toggle').forEach(l =>
+                l.addEventListener('click', () => toggleMobile(false)));
+        }
+
+        // Поиск-оверлей
+        const btnSearch     = document.getElementById('btn-search');
+        const searchOverlay = document.getElementById('searchOverlay');
+        const headerSearch  = document.getElementById('headerSearch');
+        const searchClose   = document.getElementById('searchClose');
+        function openSearch() {
+            searchOverlay.classList.add('open');
+            btnSearch && btnSearch.setAttribute('aria-expanded', 'true');
+            setTimeout(() => headerSearch && headerSearch.focus(), 60);
+        }
+        function closeSearch() {
+            searchOverlay.classList.remove('open');
+            btnSearch && btnSearch.setAttribute('aria-expanded', 'false');
+        }
+        if (btnSearch) btnSearch.addEventListener('click', openSearch);
+        if (searchClose) searchClose.addEventListener('click', closeSearch);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
+        document.addEventListener('click', e => {
+            if (searchOverlay && searchOverlay.classList.contains('open') &&
+                !searchOverlay.contains(e.target) && e.target !== btnSearch) {
+                closeSearch();
+            }
+        });
+
+        // Enter в поиске → используем SEARCH_URL
+        const searchInputs = document.querySelectorAll('.search-input');
+        searchInputs.forEach(inp => {
+            inp.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && inp.value.trim()) {
+                    e.preventDefault();
+                    window.location.href = window.SEARCH_URL + encodeURIComponent(inp.value.trim());
+                }
+            });
+        });
+
+        // Голосовой поиск
+        document.querySelectorAll('.search-voice').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) return alert('Голосовой поиск не поддерживается');
+                const r = new SR(); r.lang = 'ru-RU'; r.start();
+                r.onresult = e => {
+                    const inp = btn.closest('.search-wrapper')?.querySelector('.search-input');
+                    if (inp) inp.value = e.results[0][0].transcript;
+                };
+            });
+        });
+    })();
+</script>
